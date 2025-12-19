@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore Astrologico Professionale</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ffd700;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .input-section {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #ffd700;
+            font-size: 0.9em;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 14px;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 5px rgba(255, 215, 0, 0.3);
+        }
+        
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            color: #333;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #ffd700;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .results {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .results.show {
+            display: grid;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .result-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        .result-card h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .planet-position {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+        }
+        
+        .planet-name {
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        .aspect-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .aspect-table th, .aspect-table td {
+            padding: 8px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .aspect-table th {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+        }
+        
+        .conjunction { color: #ff6b6b; }
+        .opposition { color: #ff9f43; }
+        .trine { color: #26de81; }
+        .square { color: #fd79a8; }
+        .sextile { color: #74b9ff; }
+        
+        .chart-container {
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+            position: relative;
+        }
+        
+        #astroChart {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .fire { background: linear-gradient(90deg, #ff6b6b, #ff8e53); }
+        .earth { background: linear-gradient(90deg, #26de81, #20bf6b); }
+        .air { background: linear-gradient(90deg, #74b9ff, #0984e3); }
+        .water { background: linear-gradient(90deg, #a29bfe, #6c5ce7); }
+        
+        .interpretation {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid #ffd700;
+        }
+        
+        .star-card {
+            border-left: 4px solid #ffd700;
+            margin: 15px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                margin: 10px;
+            }
+            
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ Calcolatore Astrologico Professionale ✨</h1>
+        
+        <div class="input-section">
+            <div class="input-grid">
+                <div class="input-group">
+                    <label for="birthDate">📅 Data di Nascita</label>
+                    <input type="date" id="birthDate" required>
+                </div>
+                <div class="input-group">
+                    <label for="birthTime">🕐 Ora di Nascita</label>
+                    <input type="time" id="birthTime" required>
+                </div>
+                <div class="input-group">
+                    <label for="latitude">🌍 Latitudine</label>
+                    <input type="number" id="latitude" step="0.0001" placeholder="es. 41.9028" required>
+                </div>
+                <div class="input-group">
+                    <label for="longitude">🗺️ Longitudine</label>
+                    <input type="number" id="longitude" step="0.0001" placeholder="es. 12.4964" required>
+                </div>
+                <div class="input-group">
+                    <label for="timezone">⏰ Fuso Orario (UTC)</label>
+                    <input type="number" id="timezone" step="1" placeholder="es. +1" value="1">
+                </div>
+                <div class="input-group">
+                    <label for="houseSystem">🏠 Sistema Case</label>
+                    <select id="houseSystem">
+                        <option value="placidus">Placidus</option>
+                        <option value="koch">Koch</option>
+                        <option value="equal">Case Uguali</option>
+                        <option value="whole">Segni Interi</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button onclick="calculateAstrology()">🔮 Calcola Carta Natale</button>
+                <button onclick="loadSampleData()">📋 Dati Esempio</button>
+                <button onclick="getCurrentLocation()">📍 Posizione Attuale</button>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Calcolando le posizioni planetarie...</p>
+        </div>
+        
+        <div class="tabs" id="tabs" style="display: none;">
+            <button class="tab active" onclick="showTab('basic')">📊 Carta Base</button>
+            <button class="tab" onclick="showTab('detailed')">📖 Interpretazione</button>
+            <button class="tab" onclick="showTab('stars')">⭐ Stelle Fisse</button>
+        </div>
+        
+        <div class="results" id="results">
+            <!-- Basic Tab -->
+            <div class="tab-content active" id="basic-content">
+                <div class="result-card">
+                    <h3>🌅 Ascendente & Angoli</h3>
+                    <div id="ascendantInfo"></div>
+                </div>
+                
+                <div class="result-card">
+                    <h3>🪐 Posizioni Planetarie</h3>
+                    <div id="planetaryPositions"></div>
+                </div>
+                
+                <div class="result-card">
+                    <h3>⭐ Aspetti Principali</h3>
+                    <div id="aspectsTable"></div>
+                </div>
+                
+                <div class="result-card">
+                    <h3>🔥 Elementi</h3>
+                    <div id="elementsInfo"></div>
+                </div>
+                
+                <div class="result-card" style="grid-column: 1 / -1;">
+                    <h3>📊 Carta Astrologica</h3>
+                    <div class="chart-container">
+                        <canvas id="astroChart" width="300" height="300"></canvas>
+                    </div>
+                    <div style="text-align: center; margin-top: 15px;">
+                        <button onclick="exportChart()">💾 Salva Carta</button>
+                        <button onclick="shareResults()">📤 Condividi</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Tab -->
+            <div class="tab-content" id="detailed-content">
+                <div class="result-card" style="grid-column: 1 / -1;">
+                    <h3>📖 Interpretazione Personalizzata</h3>
+                    <div id="detailedInterpretation"></div>
+                </div>
+            </div>
+
+            <!-- Stars Tab -->
+            <div class="tab-content" id="stars-content">
+                <div class="result-card" style="grid-column: 1 / -1;">
+                    <h3>⭐ Stelle Fisse</h3>
+                    <div id="fixedStarsInfo"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Costanti
+        const SIGNS = ['Ariete', 'Toro', 'Gemelli', 'Cancro', 'Leone', 'Vergine', 
+                      'Bilancia', 'Scorpione', 'Sagittario', 'Capricorno', 'Acquario', 'Pesci'];
+        
+        const SIGN_SYMBOLS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
+        
+        const PLANETS = {
+            sun: { name: 'Sole', symbol: '☉', color: '#FFD700' },
+            moon: { name: 'Luna', symbol: '☽', color: '#C0C0C0' },
+            mercury: { name: 'Mercurio', symbol: '☿', color: '#87CEEB' },
+            venus: { name: 'Venere', symbol: '♀', color: '#FF69B4' },
+            mars: { name: 'Marte', symbol: '♂', color: '#FF4500' },
+            jupiter: { name: 'Giove', symbol: '♃', color: '#32CD32' },
+            saturn: { name: 'Saturno', symbol: '♄', color: '#8A2BE2' },
+            uranus: { name: 'Urano', symbol: '♅', color: '#00CED1' },
+            neptune: { name: 'Nettuno', symbol: '♆', color: '#4169E1' },
+            pluto: { name: 'Plutone', symbol: '♇', color: '#8B4513' }
+        };
+
+        const FIXED_STARS = {
+            regulus: { name: 'Regulus', position: 149.83, symbol: '★', color: '#FFD700' },
+            spica: { name: 'Spica', position: 203.83, symbol: '✦', color: '#87CEEB' },
+            sirius: { name: 'Sirius', position: 104.17, symbol: '✪', color: '#00BFFF' }
+        };
+
+        // Variabili globali
+        let currentData = null;
+
+        // Conversione data
+        function dateToJulian(date) {
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            const hour = date.getHours() + date.getMinutes()/60;
+            
+            let a = Math.floor((14 - month) / 12);
+            let y = year + 4800 - a;
+            let m = month + 12 * a - 3;
+            
+            return day + Math.floor((153 * m + 2) / 5) + 365 * y + 
+                   Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045 +
+                   (hour - 12) / 24;
+        }
+
+        // Calcolo posizione Sole
+        function calculateSunPosition(julianDay) {
+            const T = (julianDay - 2451545.0) / 36525;
+            const L0 = 280.46646 + 36000.76983 * T;
+            const M = 357.52911 + 35999.05029 * T;
+            const C = 1.914602 * Math.sin(M * Math.PI / 180);
+            let lambda = (L0 + C) % 360;
+            return lambda < 0 ? lambda + 360 : lambda;
+        }
+
+        // Calcolo posizione Luna
+        function calculateMoonPosition(julianDay) {
+            const T = (julianDay - 2451545.0) / 36525;
+            const L = 218.316 + 481267.881 * T;
+            const M = 134.963 + 477198.868 * T;
+            const D = 297.850 + 445267.112 * T;
+            
+            let longitude = L + 6.289 * Math.sin(M * Math.PI / 180) -
+                           1.274 * Math.sin((2*D - M) * Math.PI / 180);
+            longitude = longitude % 360;
+            return longitude < 0 ? longitude + 360 : longitude;
+        }
+
+        // Calcolo posizioni planetarie
+        function calculatePlanetPosition(planet, julianDay) {
+            const T = (julianDay - 2451545.0) / 36525;
+            const data = {
+                mercury: 252251.1 + 149472.7 * T,
+                venus: 181979.8 + 58517.8 * T,
+                mars: 355433.3 + 19140.3 * T,
+                jupiter: 34351.5 + 3034.9 * T,
+                saturn: 50077.4 + 1222.1 * T,
+                uranus: 314055.0 + 428.5 * T,
+                neptune: 304348.7 + 218.5 * T,
+                pluto: 238928.0 + 145.2 * T
+            };
+            
+            let longitude = data[planet] || 0;
+            longitude = longitude % 360;
+            return longitude < 0 ? longitude + 360 : longitude;
+        }
+
+        // Calcolo Ascendente
+        function calculateAscendant(julianDay, latitude, longitude) {
+            const T = (julianDay - 2451545.0) / 36525;
+            const theta0 = 280.46061837 + 360.98564736629 * (julianDay - 2451545.0);
+            const LST = (theta0 + longitude) % 360;
+            const obliquity = 23.4392911 - 0.0130042 * T;
+            
+            const latRad = latitude * Math.PI / 180;
+            const lstRad = LST * Math.PI / 180;
+            const oblRad = obliquity * Math.PI / 180;
+            
+            const y = -Math.cos(lstRad);
+            const x = Math.sin(lstRad) * Math.cos(oblRad) + Math.tan(latRad) * Math.sin(oblRad);
+            
+            let ascendant = Math.atan2(y, x) * 180 / Math.PI;
+            return ascendant < 0 ? ascendant + 360 : ascendant;
+        }
+
+        // Calcolo case
+        function calculateHouses(ascendant) {
+            const houses = [];
+            for (let i = 0; i < 12; i++) {
+                houses[i] = (ascendant + i * 30) % 360;
+            }
+            return houses;
+        }
+
+        // Conversione gradi in segno
+        function degreeToSign(degree) {
+            const signIndex = Math.floor(degree / 30);
+            const degreeInSign = Math.floor(degree % 30);
+            const minutes = Math.floor((degree % 1) * 60);
+            
+            return {
+                sign: SIGNS[signIndex],
+                symbol: SIGN_SYMBOLS[signIndex],
+                degree: degreeInSign,
+                minute: minutes,
+                formatted: `${SIGNS[signIndex]} ${degreeInSign}°${minutes.toString().padStart(2, '0')}'`
+            };
+        }
+
+        // Calcolo aspetti
+        function calculateAspects(positions) {
+            const aspects = [];
+            const planetKeys = Object.keys(positions);
+            const aspectTypes = {
+                0: { name: 'Congiunzione', class: 'conjunction' },
+                60: { name: 'Sestile', class: 'sextile' },
+                90: { name: 'Quadratura', class: 'square' },
+                120: { name: 'Trigono', class: 'trine' },
+                180: { name: 'Opposizione', class: 'opposition' }
+            };
+            
+            for (let i = 0; i < planetKeys.length; i++) {
+                for (let j = i + 1; j < planetKeys.length; j++) {
+                    const planet1 = planetKeys[i];
+                    const planet2 = planetKeys[j];
+                    const pos1 = positions[planet1];
+                    const pos2 = positions[planet2];
+                    
+                    let angle = Math.abs(pos1 - pos2);
+                    if (angle > 180) angle = 360 - angle;
+                    
+                    for (const [aspectAngle, aspectInfo] of Object.entries(aspectTypes)) {
+                        const diff = Math.abs(angle - parseInt(aspectAngle));
+                        if (diff <= 8) {
+                            aspects.push({
+                                planet1: PLANETS[planet1].name,
+                                planet2: PLANETS[planet2].name,
+                                aspect: aspectInfo.name,
+                                class: aspectInfo.class,
+                                orb: diff.toFixed(1)
+                            });
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            return aspects;
+        }
+
+        // Analisi elementi
+        function analyzeElements(positions) {
+            const elements = { fuoco: 0, terra: 0, aria: 0, acqua: 0 };
+            const elementMap = [
+                [0, 4, 8], [1, 5, 9], [2, 6, 10], [3, 7, 11]
+            ];
+            const elementNames = ['fuoco', 'terra', 'aria', 'acqua'];
+            
+            Object.values(positions).forEach(position => {
+                const sign = Math.floor(position / 30);
+                elementMap.forEach((signs, elementIndex) => {
+                    if (signs.includes(sign)) {
+                        elements[elementNames[elementIndex]]++;
+                    }
+                });
+            });
+            
+            return elements;
+        }
+
+        // Casa di un pianeta
+        function getHouseNumber(planetPosition, houses) {
+            for (let i = 0; i < 12; i++) {
+                let houseStart = houses[i];
+                let houseEnd = houses[(i + 1) % 12];
+                
+                if (houseEnd < houseStart) {
+                    if (planetPosition >= houseStart || planetPosition < houseEnd) {
+                        return i + 1;
+                    }
+                } else {
+                    if (planetPosition >= houseStart && planetPosition < houseEnd) {
+                        return i + 1;
+                    }
+                }
+            }
+            return 1;
+        }
+
+        // Stelle fisse
+        function calculateFixedStars(positions) {
+            const starConjunctions = [];
+            const currentYear = new Date().getFullYear();
+            const precession = (currentYear - 2000) * 0.014;
+            
+            Object.keys(positions).forEach(planet => {
+                const planetPos = positions[planet];
+                
+                Object.values(FIXED_STARS).forEach(star => {
+                    const starPos = star.position + precession;
+                    let diff = Math.abs(planetPos - starPos);
+                    if (diff > 180) diff = 360 - diff;
+                    
+                    if (diff <= 2) {
+                        starConjunctions.push({
+                            planet: PLANETS[planet].name,
+                            star: star.name,
+                            orb: diff.toFixed(1),
+                            color: star.color
+                        });
+                    }
+                });
+            });
+            
+            return starConjunctions;
+        }
+
+        // Tab switching
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-content').classList.add('active');
+            
+            if (tabName === 'detailed' && currentData) {
+                generateInterpretation();
+            } else if (tabName === 'stars' && currentData) {
+                displayFixedStars();
+            }
+        }
+
+        // Disegna carta
+        function drawChart(positions, ascendant) {
+            const canvas = document.getElementById('astroChart');
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 120;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Cerchio esterno
+            ctx.strokeStyle = '#ffd700';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            ctx.stroke();
+            
+            // Segni zodiacali
+            for (let i = 0; i < 12; i++) {
+                const angle = (i * 30 - 90) * Math.PI / 180;
+                const x = centerX + (radius + 15) * Math.cos(angle);
+                const y = centerY + (radius + 15) * Math.sin(angle);
+                
+                ctx.fillStyle = '#ffd700';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(SIGN_SYMBOLS[i], x, y + 4);
+            }
+            
+            // Pianeti
+            Object.keys(positions).forEach(planet => {
+                const planetPos = positions[planet];
+                const angle = (planetPos - 90) * Math.PI / 180;
+                const x = centerX + (radius - 20) * Math.cos(angle);
+                const y = centerY + (radius - 20) * Math.sin(angle);
+                
+                ctx.fillStyle = PLANETS[planet].color;
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(PLANETS[planet].symbol, x, y + 4);
+            });
+            
+            // Ascendente
+            ctx.fillStyle = '#26de81';
+            ctx.font = 'bold 10px Arial';
+            ctx.fillText('ASC', centerX + radius - 10, centerY + 3);
+        }
+
+        // Display risultati
+        function displayResults(data) {
+            const { positions, ascendant, houses, aspects, elements } = data;
+            
+            // Ascendente
+            const ascSign = degreeToSign(ascendant);
+            document.getElementById('ascendantInfo').innerHTML = `
+                <div class="planet-position">
+                    <span class="planet-name">🌅 Ascendente:</span>
+                    <span>${ascSign.formatted}</span>
+                </div>
+                <div class="interpretation">
+                    Il tuo Ascendente in ${ascSign.sign} rappresenta come appari agli altri.
+                </div>
+            `;
+            
+            // Pianeti
+            let planetsHTML = '';
+            Object.keys(positions).forEach(planet => {
+                const position = degreeToSign(positions[planet]);
+                const house = getHouseNumber(positions[planet], houses);
+                planetsHTML += `
+                    <div class="planet-position">
+                        <span class="planet-name">${PLANETS[planet].symbol} ${PLANETS[planet].name}:</span>
+                        <span>${position.formatted} (${house}ª)</span>
+                    </div>
+                `;
+            });
+            document.getElementById('planetaryPositions').innerHTML = planetsHTML;
+            
+            // Aspetti
+            let aspectsHTML = '';
+            if (aspects.length > 0) {
+                aspectsHTML = `
+                    <table class="aspect-table">
+                        <thead>
+                            <tr><th>Pianeta 1</th><th>Aspetto</th><th>Pianeta 2</th></tr>
+                        </thead>
+                        <tbody>
+                `;
+                aspects.slice(0, 8).forEach(aspect => {
+                    aspectsHTML += `
+                        <tr>
+                            <td>${aspect.planet1}</td>
+                            <td class="${aspect.class}">${aspect.aspect}</td>
+                            <td>${aspect.planet2}</td>
+                        </tr>
+                    `;
+                });
+                aspectsHTML += '</tbody></table>';
+            } else {
+                aspectsHTML = '<p>Nessun aspetto maggiore rilevato.</p>';
+            }
+            document.getElementById('aspectsTable').innerHTML = aspectsHTML;
+            
+            // Elementi
+            const totalPlanets = Object.keys(positions).length;
+            const elementData = [
+                { name: 'fuoco', symbol: '🔥', class: 'fire' },
+                { name: 'terra', symbol: '🌍', class: 'earth' },
+                { name: 'aria', symbol: '💨', class: 'air' },
+                { name: 'acqua', symbol: '🌊', class: 'water' }
+            ];
+            
+            let elementsHTML = '';
+            elementData.forEach(element => {
+                const count = elements[element.name];
+                const percentage = (count / totalPlanets * 100).toFixed(1);
+                elementsHTML += `
+                    <div class="planet-position">
+                        <span class="planet-name">${element.symbol} ${element.name.charAt(0).toUpperCase() + element.name.slice(1)}:</span>
+                        <span>${count} pianeti (${percentage}%)</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill ${element.class}" style="width: ${percentage}%"></div>
+                    </div>
+                `;
+            });
+            document.getElementById('elementsInfo').innerHTML = elementsHTML;
+            
+            // Disegna carta
+            setTimeout(() => drawChart(positions, ascendant), 100);
+        }
+
+        // Generazione interpretazioni
+        function generateInterpretation() {
+            if (!currentData) return;
+            
+            const { positions, ascendant } = currentData;
+            const ascSign = degreeToSign(ascendant).sign;
+            const sunSign = degreeToSign(positions.sun).sign;
+            const moonSign = degreeToSign(positions.moon).sign;
+            
+            const interpretation = `
+                <div class="interpretation">
+                    <h4>🌟 Il Tuo Profilo Astrologico</h4>
+                    <p>Con l'<strong>Ascendente in ${ascSign}</strong>, il <strong>Sole in ${sunSign}</strong> 
+                    e la <strong>Luna in ${moonSign}</strong>, la tua personalità presenta caratteristiche uniche:</p>
+                    
+                    <h5>☀️ Sole in ${sunSign}</h5>
+                    <p>${getSunDescription(sunSign)}</p>
+                    
+                    <h5>🌙 Luna in ${moonSign}</h5>
+                    <p>${getMoonDescription(moonSign)}</p>
+                    
+                    <h5>🌅 Ascendente in ${ascSign}</h5>
+                    <p>${getAscDescription(ascSign)}</p>
+                    
+                    <h5>💼 Orientamento Professionale</h5>
+                    <p>Con il Sole in ${sunSign}, potresti trovare soddisfazione in ${getCareerSuggestion(sunSign)}.</p>
+                    
+                    <h5>❤️ Stile Relazionale</h5>
+                    <p>La tua Venere in ${degreeToSign(positions.venus).sign} suggerisce che in amore ${getVenusDescription(degreeToSign(positions.venus).sign)}.</p>
+                </div>
+            `;
+            
+            document.getElementById('detailedInterpretation').innerHTML = interpretation;
+        }
+
+        // Stelle fisse
+        function displayFixedStars() {
+            if (!currentData) return;
+            
+            const starConjunctions = calculateFixedStars(currentData.positions);
+            
+            let starsHTML = '';
+            if (starConjunctions.length > 0) {
+                starsHTML = `
+                    <div class="interpretation">
+                        <h4>🌟 Stelle Fisse Attive</h4>
+                        <p>Le seguenti stelle fisse sono in congiunzione con i tuoi pianeti:</p>
+                    </div>
+                `;
+                
+                starConjunctions.forEach(conj => {
+                    starsHTML += `
+                        <div class="result-card star-card" style="border-color: ${conj.color};">
+                            <h4 style="color: ${conj.color};">${conj.star}</h4>
+                            <div class="planet-position">
+                                <span class="planet-name">Congiunzione:</span>
+                                <span>${conj.planet} (Orbe: ${conj.orb}°)</span>
+                            </div>
+                            <div class="interpretation">
+                                <p>${getStarDescription(conj.star, conj.planet)}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                starsHTML = `
+                    <div class="interpretation">
+                        <h4>🌌 Nessuna Stella Fissa Attiva</h4>
+                        <p>Non sono state rilevate congiunzioni significative con stelle fisse nella tua carta natale.</p>
+                        <p>Le stelle fisse influenzano quando sono in stretta congiunzione (entro 2°) con pianeti o punti importanti.</p>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('fixedStarsInfo').innerHTML = starsHTML;
+        }
+
+        // Descrizioni interpretative
+        function getSunDescription(sign) {
+            const descriptions = {
+                'Ariete': 'Sei una persona energica, pionieristica e coraggiosa. Ti piace essere il primo e prendere l\'iniziativa.',
+                'Toro': 'Hai una natura stabile, pratica e determinata. Apprezzi la bellezza e il comfort.',
+                'Gemelli': 'Possiedi una mente versatile e curiosa. Ami comunicare e apprendere cose nuove.',
+                'Cancro': 'Sei emotivo, protettivo e intuitivo. La famiglia è molto importante per te.',
+                'Leone': 'Hai una personalità creativa, generosa e carismatica. Ami essere al centro dell\'attenzione.',
+                'Vergine': 'Sei analitico, perfezionista e pratico. Hai un forte senso del dovere.',
+                'Bilancia': 'Possiedi un senso naturale di armonia e giustizia. Cerchi sempre l\'equilibrio.',
+                'Scorpione': 'Hai una natura intensa, magnetica e trasformativa. Vai sempre in profondità.',
+                'Sagittario': 'Sei avventuroso, filosofico e ottimista. Ami esplorare e imparare.',
+                'Capricorno': 'Possiedi ambizione, disciplina e senso pratico. Costruisci il successo con pazienza.',
+                'Acquario': 'Sei originale, indipendente e visionario. Hai idee innovative.',
+                'Pesci': 'Hai una natura compassionevole, intuitiva e artistica. Sei molto sensibile.'
+            };
+            return descriptions[sign] || 'Personalità unica e interessante.';
+        }
+
+        function getMoonDescription(sign) {
+            const descriptions = {
+                'Ariete': 'Le tue emozioni sono dirette e impulsive. Reagisci velocemente.',
+                'Toro': 'Cerchi sicurezza emotiva e stabilità. Ti piacciono le routine.',
+                'Gemelli': 'Hai bisogno di varietà emotiva. Le tue emozioni cambiano spesso.',
+                'Cancro': 'Le tue emozioni sono profonde e protettive. Sei molto legato al passato.',
+                'Leone': 'Hai bisogno di riconoscimento emotivo. Le tue emozioni sono drammatiche.',
+                'Vergine': 'Analizzi le tue emozioni. Hai bisogno di ordine emotivo.',
+                'Bilancia': 'Cerchi armonia emotiva. Non ti piacciono i conflitti.',
+                'Scorpione': 'Le tue emozioni sono intense e profonde. Tutto o niente.',
+                'Sagittario': 'Hai bisogno di libertà emotiva. Le tue emozioni sono espansive.',
+                'Capricorno': 'Controlli le tue emozioni. Hai bisogno di struttura emotiva.',
+                'Acquario': 'Mantieni un distacco emotivo. Sei emotivamente indipendente.',
+                'Pesci': 'Le tue emozioni sono intuitive e compassionevoli. Molto sensibile.'
+            };
+            return descriptions[sign] || 'Natura emotiva complessa.';
+        }
+
+        function getAscDescription(sign) {
+            const descriptions = {
+                'Ariete': 'Appari energico, diretto e pionieristico agli altri.',
+                'Toro': 'Proietti stabilità, calma e affidabilità.',
+                'Gemelli': 'Sembri comunicativo, versatile e giovanile.',
+                'Cancro': 'Appari protettivo, sensibile e accogliente.',
+                'Leone': 'Proietti carisma, creatività e autorevolezza.',
+                'Vergine': 'Sembri pratico, preciso e servizievole.',
+                'Bilancia': 'Appari diplomatico, armonioso e socievole.',
+                'Scorpione': 'Proietti intensità, mistero e magnetismo.',
+                'Sagittario': 'Sembri avventuroso, filosofico e ottimista.',
+                'Capricorno': 'Appari ambizioso, responsabile e maturo.',
+                'Acquario': 'Proietti originalità, indipendenza e innovazione.',
+                'Pesci': 'Sembri compassionevole, artistico e spirituale.'
+            };
+            return descriptions[sign] || 'Immagine pubblica distintiva.';
+        }
+
+        function getCareerSuggestion(sign) {
+            const careers = {
+                'Ariete': 'leadership, sport, imprenditoria',
+                'Toro': 'finanza, arte, agricoltura',
+                'Gemelli': 'comunicazione, giornalismo, insegnamento',
+                'Cancro': 'cura, educazione, settore alimentare',
+                'Leone': 'spettacolo, creatività, management',
+                'Vergine': 'analisi, salute, servizi',
+                'Bilancia': 'diritto, arte, diplomazia',
+                'Scorpione': 'psicologia, investigazione, ricerca',
+                'Sagittario': 'insegnamento, viaggi, filosofia',
+                'Capricorno': 'management, costruzioni, politica',
+                'Acquario': 'tecnologia, scienze, umanitario',
+                'Pesci': 'arte, spiritualità, guarigione'
+            };
+            return careers[sign] || 'settori diversificati';
+        }
+
+        function getVenusDescription(sign) {
+            const descriptions = {
+                'Ariete': 'sei passionale e diretto',
+                'Toro': 'apprezzi stabilità e piaceri sensoriali',
+                'Gemelli': 'cerchi comunicazione e varietà',
+                'Cancro': 'hai bisogno di sicurezza emotiva',
+                'Leone': 'ami drammaticamente e generosamente',
+                'Vergine': 'mostri affetto attraverso gesti pratici',
+                'Bilancia': 'ricerchi armonia e bellezza',
+                'Scorpione': 'vivi l\'amore intensamente',
+                'Sagittario': 'cerchi avventura e crescita',
+                'Capricorno': 'costruisci relazioni durature',
+                'Acquario': 'valuti amicizia e indipendenza',
+                'Pesci': 'ami con compassione e devozione'
+            };
+            return descriptions[sign] || 'hai uno stile affettivo unico';
+        }
+
+        function getStarDescription(star, planet) {
+            const descriptions = {
+                'Regulus': {
+                    'Sole': 'Hai un destino regale e capacità di leadership naturale.',
+                    'Luna': 'Le tue emozioni sono nobili e hai bisogno di rispetto.',
+                    'Mercurio': 'La tua comunicazione ha autorità naturale.',
+                    'default': 'Regulus porta leadership e nobiltà d\'animo.'
+                },
+                'Spica': {
+                    'Sole': 'Sei protetto e hai talenti artistici straordinari.',
+                    'Luna': 'Hai intuizione artistica e protezione spirituale.',
+                    'Venere': 'Possiedi bellezza e talento artistico eccezionali.',
+                    'default': 'Spica dona talenti artistici e protezione.'
+                },
+                'Sirius': {
+                    'Sole': 'Hai ambizione elevata e potenziale di leadership spirituale.',
+                    'Luna': 'Possiedi connessione con la saggezza antica.',
+                    'Mercurio': 'La tua mente è illuminata e ispirata.',
+                    'default': 'Sirius conferisce saggezza e illuminazione.'
+                }
+            };
+            
+            return descriptions[star]?.[planet] || descriptions[star]?.['default'] || 'Influenza stellare significativa.';
+        }
+
+        // Funzioni di utilità
+        function loadSampleData() {
+            document.getElementById('birthDate').value = '1990-07-15';
+            document.getElementById('birthTime').value = '14:30';
+            document.getElementById('latitude').value = '41.9028';
+            document.getElementById('longitude').value = '12.4964';
+            document.getElementById('timezone').value = '2';
+        }
+
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    document.getElementById('latitude').value = position.coords.latitude.toFixed(4);
+                    document.getElementById('longitude').value = position.coords.longitude.toFixed(4);
+                    
+                    const timezone = -new Date().getTimezoneOffset() / 60;
+                    document.getElementById('timezone').value = timezone;
+                    alert('✅ Posizione ottenuta!');
+                }, function(error) {
+                    alert('❌ Errore geolocalizzazione: ' + error.message);
+                });
+            } else {
+                alert('❌ Geolocalizzazione non supportata.');
+            }
+        }
+
+        function exportChart() {
+            const canvas = document.getElementById('astroChart');
+            if (canvas) {
+                const link = document.createElement('a');
+                const date = document.getElementById('birthDate').value;
+                const time = document.getElementById('birthTime').value;
+                link.download = `carta_natale_${date}_${time.replace(':', '')}.png`;
+                link.href = canvas.toDataURL('image/png', 1.0);
+                link.click();
+            }
+        }
+
+        function shareResults() {
+            if (!currentData) {
+                alert('⚠️ Calcola prima la carta natale!');
+                return;
+            }
+            
+            const ascSign = degreeToSign(currentData.ascendant).sign;
+            const sunSign = degreeToSign(currentData.positions.sun).sign;
+            const moonSign = degreeToSign(currentData.positions.moon).sign;
+            const birthDate = document.getElementById('birthDate').value;
+            
+            const text = `🌟 La mia Carta Natale:
+☀️ Sole: ${sunSign}
+🌙 Luna: ${moonSign}  
+🌅 Ascendente: ${ascSign}
+📅 Data: ${new Date(birthDate).toLocaleDateString('it-IT')}
+
+Calcolata con il Calcolatore Astrologico Professionale`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'La mia Carta Natale',
+                    text: text
+                });
+            } else {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('✅ Informazioni copiate negli appunti!');
+                }).catch(() => {
+                    alert('❌ Impossibile copiare. Fai screenshot.');
+                });
+            }
+        }
+
+        // Funzione principale di calcolo
+        function calculateAstrology() {
+            const birthDate = document.getElementById('birthDate').value;
+            const birthTime = document.getElementById('birthTime').value;
+            const latitude = parseFloat(document.getElementById('latitude').value);
+            const longitude = parseFloat(document.getElementById('longitude').value);
+            const timezone = parseInt(document.getElementById('timezone').value || 1);
+            
+            // Validazione
+            if (!birthDate || !birthTime || isNaN(latitude) || isNaN(longitude)) {
+                alert('⚠️ Compila tutti i campi richiesti!');
+                return;
+            }
+            
+            if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+                alert('⚠️ Coordinate non valide!');
+                return;
+            }
+            
+            // Mostra loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('tabs').style.display = 'none';
+            
+            // Calcola dopo 1 secondo
+            setTimeout(() => {
+                try {
+                    // Prepara data
+                    const birthDateTime = new Date(birthDate + 'T' + birthTime);
+                    birthDateTime.setHours(birthDateTime.getHours() - timezone);
+                    const julianDay = dateToJulian(birthDateTime);
+                    
+                    // Calcola posizioni
+                    const positions = {
+                        sun: calculateSunPosition(julianDay),
+                        moon: calculateMoonPosition(julianDay),
+                        mercury: calculatePlanetPosition('mercury', julianDay),
+                        venus: calculatePlanetPosition('venus', julianDay),
+                        mars: calculatePlanetPosition('mars', julianDay),
+                        jupiter: calculatePlanetPosition('jupiter', julianDay),
+                        saturn: calculatePlanetPosition('saturn', julianDay),
+                        uranus: calculatePlanetPosition('uranus', julianDay),
+                        neptune: calculatePlanetPosition('neptune', julianDay),
+                        pluto: calculatePlanetPosition('pluto', julianDay)
+                    };
+                    
+                    const ascendant = calculateAscendant(julianDay, latitude, longitude);
+                    const houses = calculateHouses(ascendant);
+                    const aspects = calculateAspects(positions);
+                    const elements = analyzeElements(positions);
+                    
+                    // Salva dati
+                    currentData = { positions, ascendant, houses, aspects, elements };
+                    
+                    // Mostra risultati
+                    displayResults(currentData);
+                    
+                    // Nascondi loading e mostra risultati
+                    document.getElementById('loading').classList.remove('show');
+                    document.getElementById('results').classList.add('show');
+                    document.getElementById('tabs').style.display = 'flex';
+                    
+                    // Reset al primo tab
+                    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                    document.querySelector('.tab').classList.add('active');
+                    document.getElementById('basic-content').classList.add('active');
+                    
+                    // Scroll ai risultati
+                    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+                    
+                } catch (error) {
+                    document.getElementById('loading').classList.remove('show');
+                    alert('❌ Errore nel calcolo: ' + error.message);
+                    console.error('Errore:', error);
+                }
+            }, 1000);
+        }
+
+        // Inizializzazione
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSampleData();
+            
+            // Enter key listener
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        calculateAstrology();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

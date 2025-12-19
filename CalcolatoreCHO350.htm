@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore CHO - Diabete Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        h2 {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 16px;
+        }
+        
+        h3 {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 12px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            padding: 8px 16px;
+        }
+        
+        input, select {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 100%;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+            max-height: 500px;
+            overflow-y: auto;
+            margin-top: 16px;
+        }
+        
+        .food-item {
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+        
+        .food-item:hover {
+            border-color: #667eea;
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .food-item h4 {
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .food-item .category {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .food-item .nutrients {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        
+        .pasto-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .pasto-item-info {
+            flex: 1;
+        }
+        
+        .pasto-item h4 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        
+        .pasto-item .quantity {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .pasto-item input {
+            width: 100px;
+        }
+        
+        .totali-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+        
+        .totale-card {
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .totale-card.cho {
+            background: #ede9fe;
+        }
+        
+        .totale-card.kcal {
+            background: #ffedd5;
+        }
+        
+        .totale-card.proteine {
+            background: #dbeafe;
+        }
+        
+        .totale-card.grassi {
+            background: #fef3c7;
+        }
+        
+        .totale-card .label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        
+        .totale-card .value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .totale-card.cho .value { color: #7c3aed; }
+        .totale-card.kcal .value { color: #f97316; }
+        .totale-card.proteine .value { color: #3b82f6; }
+        .totale-card.grassi .value { color: #eab308; }
+        
+        .insulina-box {
+            background: #d1fae5;
+            padding: 24px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .insulina-box h3 {
+            color: #065f46;
+            margin-bottom: 16px;
+        }
+        
+        .insulina-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #10b981;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 4px;
+            cursor: pointer;
+            border: 2px solid;
+            transition: all 0.2s;
+        }
+        
+        .tag:hover {
+            transform: scale(1.05);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+        
+        .empty-state h3 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .storico-item {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+        
+        .storico-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .storico-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+        
+        .storico-date {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .storico-tags {
+            margin: 8px 0;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            padding: 24px;
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+        }
+        
+        .stat-card.purple { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
+        .stat-card.blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+        .stat-card.orange { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); }
+        .stat-card.green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .stat-card.pink { background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+        }
+        
+        .ricetta-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .ricetta-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+        
+        .ricetta-info {
+            display: flex;
+            gap: 16px;
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+        }
+        
+        details {
+            margin-top: 12px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 6px;
+        }
+        
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            padding: 8px;
+        }
+        
+        summary:hover {
+            color: #667eea;
+        }
+        
+        .ingredienti-list {
+            margin-top: 12px;
+            padding-left: 20px;
+        }
+        
+        .ingredienti-list li {
+            margin: 6px 0;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 16px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .food-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .pasto-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+        
+        .search-box {
+            margin-bottom: 16px;
+        }
+        
+        .preferiti-grid {
+            display: grid;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        
+        .preferito-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #fef3c7;
+            border-radius: 8px;
+        }
+        
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        
+        .alert.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .alert.info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="card">
+            <h1>🍝 Calcolatore CHO Mediterraneo</h1>
+            <p class="subtitle">Gestione carboidrati per diabete - Cucina Italiana</p>
+        </div>
+
+        <!-- NAVIGATION -->
+        <div class="card">
+            <div class="nav-buttons">
+                <button class="btn-primary" onclick="cambiaView('calcolo')">📊 Calcolo Pasto</button>
+                <button class="btn-secondary" onclick="cambiaView('ricette')">👨‍🍳 Ricette</button>
+                <button class="btn-secondary" onclick="cambiaView('storico')">📜 Storico</button>
+                <button class="btn-secondary" onclick="cambiaView('stats')">📈 Statistiche</button>
+            </div>
+        </div>
+
+        <!-- VIEW: CALCOLO -->
+        <div id="view-calcolo">
+            <!-- PASTO CORRENTE -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+                    <h2>🍽️ Pasto Corrente</h2>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn-secondary" onclick="duplicaUltimoPasto()">🔄 Duplica Ultimo</button>
+                        <button class="btn-warning" onclick="salvaPastoPreferito()">⭐ Salva Preferito</button>
+                    </div>
+                </div>
+
+                <!-- Moltiplicatore -->
+                <div style="background: #ffedd5; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+                    <label style="font-weight: 600; display: block; margin-bottom: 8px;">🔢 Moltiplicatore Porzioni</label>
+                    <input type="number" id="moltiplicatore" value="1" step="0.1" min="0.1" style="width: 150px;" onchange="ricalcolaTotali()">
+                    <span style="margin-left: 12px; color: #666;">Moltiplica tutte le quantità</span>
+                </div>
+
+                <!-- Lista Pasto -->
+                <div id="lista-pasto"></div>
+
+                <!-- Totali -->
+                <div id="totali-section" class="hidden">
+                    <div class="totali-grid">
+                        <div class="totale-card cho">
+                            <div class="label">Carboidrati</div>
+                            <div class="value" id="totale-cho">0g</div>
+                        </div>
+                        <div class="totale-card kcal">
+                            <div class="label">Calorie</div>
+                            <div class="value" id="totale-kcal">0</div>
+                        </div>
+                        <div class="totale-card proteine">
+                            <div class="label">Proteine</div>
+                            <div class="value" id="totale-proteine">0g</div>
+                        </div>
+                        <div class="totale-card grassi">
+                            <div class="label">Grassi</div>
+                            <div class="value" id="totale-grassi">0g</div>
+                        </div>
+                    </div>
+
+                    <!-- Insulina -->
+                    <div class="insulina-box">
+                        <h3>💉 Calcolo Insulina</h3>
+                        <div style="margin-bottom: 16px;">
+                            <label>Rapporto 1U ogni: </label>
+                            <input type="number" id="rapporto-insulina" value="10" step="1" min="1" style="width: 80px; display: inline-block;" onchange="ricalcolaTotali()">
+                            <span> g CHO</span>
+                        </div>
+                        <div class="insulina-value" id="insulina-value">0 U</div>
+                    </div>
+
+                    <!-- Dettagli -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>🕐 Orario Pasto</label>
+                            <input type="datetime-local" id="orario-pasto">
+                        </div>
+                        <div class="form-group">
+                            <label>📝 Note</label>
+                            <input type="text" id="note-pasto" placeholder="Es: Dopo sport, glicemia 120...">
+                        </div>
+                    </div>
+
+                    <!-- Tags -->
+                    <div style="margin: 20px 0;">
+                        <label style="font-weight: 600; display: block; margin-bottom: 12px;">🏷️ Tag</label>
+                        <div id="tags-container"></div>
+                    </div>
+
+                    <!-- Salva -->
+                    <button class="btn-success" onclick="salvaPasto()" style="width: 100%; padding: 16px; font-size: 18px;">
+                        ✅ SALVA PASTO
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alimenti Recenti -->
+            <div id="recenti-container" class="card hidden">
+                <h3>🕐 Alimenti Recenti</h3>
+                <div id="recenti-grid" class="food-grid" style="max-height: 300px;"></div>
+            </div>
+
+            <!-- Pasti Preferiti -->
+            <div id="preferiti-container" class="card hidden">
+                <h3>⭐ Pasti Preferiti</h3>
+                <div id="preferiti-list" class="preferiti-grid"></div>
+            </div>
+
+            <!-- Database Alimenti -->
+            <div class="card">
+                <h3>🥘 Database Alimenti (350 alimenti)</h3>
+                
+                <div class="search-box">
+                    <input type="text" id="search-alimenti" placeholder="🔍 Cerca alimenti..." onkeyup="filtraAlimenti()">
+                </div>
+
+                <div class="filter-buttons" id="filtri-categorie"></div>
+
+                <div id="alimenti-grid" class="food-grid"></div>
+            </div>
+        </div>
+
+        <!-- VIEW: RICETTE -->
+        <div id="view-ricette" class="hidden">
+            <div class="card">
+                <h2>👨‍🍳 Ricette Mediterranee</h2>
+                <div id="ricette-container"></div>
+            </div>
+        </div>
+
+        <!-- VIEW: STORICO -->
+        <div id="view-storico" class="hidden">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+                    <h2 id="storico-title">📜 Storico Pasti (0)</h2>
+                    <button class="btn-success" onclick="exportCSV()">📥 Export CSV</button>
+                </div>
+                <div id="storico-container"></div>
+            </div>
+        </div>
+
+        <!-- VIEW: STATS -->
+        <div id="view-stats" class="hidden">
+            <div class="card">
+                <h2>📈 Statistiche</h2>
+                <div id="stats-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== DATABASE ==========
+        const ALIMENTI_DB = [
+            { id: 1, nome: "Pane bianco", categoria: "Cereali", cho: 50, kcal: 265, proteine: 8, grassi: 1, porzione: 100, unita: "g" },
+            { id: 2, nome: "Pane integrale", categoria: "Cereali", cho: 45, kcal: 247, proteine: 9, grassi: 2, porzione: 100, unita: "g" },
+            { id: 3, nome: "Grissini", categoria: "Cereali", cho: 68, kcal: 433, proteine: 12, grassi: 13, porzione: 50, unita: "g" },
+            { id: 4, nome: "Fette biscottate", categoria: "Cereali", cho: 72, kcal: 410, proteine: 11, grassi: 6, porzione: 40, unita: "g" },
+            { id: 5, nome: "Pasta", categoria: "Cereali", cho: 75, kcal: 353, proteine: 13, grassi: 1.5, porzione: 80, unita: "g cruda" },
+            { id: 6, nome: "Riso bianco", categoria: "Cereali", cho: 78, kcal: 358, proteine: 7, grassi: 0.5, porzione: 80, unita: "g crudo" },
+            { id: 7, nome: "Riso integrale", categoria: "Cereali", cho: 73, kcal: 337, proteine: 7.5, grassi: 2, porzione: 80, unita: "g crudo" },
+            { id: 8, nome: "Polenta", categoria: "Cereali", cho: 79, kcal: 362, proteine: 9, grassi: 2.7, porzione: 80, unita: "g" },
+            { id: 9, nome: "Couscous", categoria: "Cereali", cho: 72, kcal: 376, proteine: 12, grassi: 1.6, porzione: 80, unita: "g" },
+            { id: 10, nome: "Focaccia", categoria: "Cereali", cho: 52, kcal: 345, proteine: 7, grassi: 12, porzione: 100, unita: "g" },
+            { id: 94, nome: "Orzo perlato", categoria: "Cereali", cho: 70, kcal: 319, proteine: 10, grassi: 1.4, porzione: 80, unita: "g crudo" },
+            { id: 95, nome: "Farro", categoria: "Cereali", cho: 67, kcal: 335, proteine: 15, grassi: 2.5, porzione: 80, unita: "g crudo" },
+            { id: 96, nome: "Quinoa", categoria: "Cereali", cho: 64, kcal: 368, proteine: 14, grassi: 6, porzione: 80, unita: "g cruda" },
+            { id: 97, nome: "Avena", categoria: "Cereali", cho: 66, kcal: 389, proteine: 17, grassi: 7, porzione: 50, unita: "g" },
+            { id: 98, nome: "Corn flakes", categoria: "Cereali", cho: 84, kcal: 378, proteine: 7, grassi: 0.9, porzione: 40, unita: "g" },
+            { id: 99, nome: "Muesli", categoria: "Cereali", cho: 65, kcal: 367, proteine: 10, grassi: 6, porzione: 50, unita: "g" },
+            { id: 100, nome: "Crackers integrali", categoria: "Cereali", cho: 60, kcal: 395, proteine: 9, grassi: 10, porzione: 40, unita: "g" },
+            { id: 101, nome: "Taralli", categoria: "Cereali", cho: 68, kcal: 445, proteine: 9, grassi: 15, porzione: 50, unita: "g" },
+            { id: 102, nome: "Pane di segale", categoria: "Cereali", cho: 48, kcal: 259, proteine: 8.5, grassi: 3.3, porzione: 100, unita: "g" },
+            { id: 103, nome: "Pane ai cereali", categoria: "Cereali", cho: 44, kcal: 265, proteine: 10, grassi: 4, porzione: 100, unita: "g" },
+            
+            { id: 11, nome: "Mela", categoria: "Frutta", cho: 14, kcal: 52, proteine: 0.3, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 12, nome: "Pera", categoria: "Frutta", cho: 15, kcal: 57, proteine: 0.4, grassi: 0.1, porzione: 150, unita: "g" },
+            { id: 13, nome: "Banana", categoria: "Frutta", cho: 23, kcal: 89, proteine: 1.1, grassi: 0.3, porzione: 120, unita: "g" },
+            { id: 14, nome: "Arancia", categoria: "Frutta", cho: 12, kcal: 47, proteine: 0.9, grassi: 0.1, porzione: 150, unita: "g" },
+            { id: 15, nome: "Mandarino", categoria: "Frutta", cho: 13, kcal: 53, proteine: 0.8, grassi: 0.3, porzione: 100, unita: "g" },
+            { id: 16, nome: "Uva", categoria: "Frutta", cho: 18, kcal: 69, proteine: 0.7, grassi: 0.2, porzione: 100, unita: "g" },
+            { id: 17, nome: "Fragole", categoria: "Frutta", cho: 8, kcal: 32, proteine: 0.7, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 18, nome: "Pesche", categoria: "Frutta", cho: 10, kcal: 39, proteine: 0.9, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 19, nome: "Albicocche", categoria: "Frutta", cho: 11, kcal: 48, proteine: 1.4, grassi: 0.4, porzione: 100, unita: "g" },
+            { id: 20, nome: "Kiwi", categoria: "Frutta", cho: 15, kcal: 61, proteine: 1.1, grassi: 0.5, porzione: 100, unita: "g" },
+            { id: 21, nome: "Melone", categoria: "Frutta", cho: 8, kcal: 34, proteine: 0.8, grassi: 0.2, porzione: 200, unita: "g" },
+            { id: 22, nome: "Anguria", categoria: "Frutta", cho: 8, kcal: 30, proteine: 0.6, grassi: 0.2, porzione: 200, unita: "g" },
+            { id: 23, nome: "Fichi", categoria: "Frutta", cho: 19, kcal: 74, proteine: 0.8, grassi: 0.3, porzione: 100, unita: "g" },
+            { id: 24, nome: "Cachi", categoria: "Frutta", cho: 18, kcal: 70, proteine: 0.6, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 104, nome: "Mirtilli", categoria: "Frutta", cho: 14, kcal: 57, proteine: 0.7, grassi: 0.3, porzione: 100, unita: "g" },
+            { id: 105, nome: "Lamponi", categoria: "Frutta", cho: 12, kcal: 52, proteine: 1.2, grassi: 0.7, porzione: 100, unita: "g" },
+            { id: 106, nome: "More", categoria: "Frutta", cho: 10, kcal: 43, proteine: 1.4, grassi: 0.5, porzione: 100, unita: "g" },
+            { id: 107, nome: "Pompelmo", categoria: "Frutta", cho: 11, kcal: 42, proteine: 0.8, grassi: 0.1, porzione: 150, unita: "g" },
+            { id: 108, nome: "Ananas", categoria: "Frutta", cho: 13, kcal: 50, proteine: 0.5, grassi: 0.1, porzione: 150, unita: "g" },
+            { id: 109, nome: "Mango", categoria: "Frutta", cho: 15, kcal: 60, proteine: 0.8, grassi: 0.4, porzione: 150, unita: "g" },
+            { id: 110, nome: "Prugne", categoria: "Frutta", cho: 11, kcal: 46, proteine: 0.7, grassi: 0.3, porzione: 100, unita: "g" },
+            { id: 111, nome: "Ciliegie", categoria: "Frutta", cho: 16, kcal: 63, proteine: 1.1, grassi: 0.2, porzione: 100, unita: "g" },
+            { id: 112, nome: "Nespole", categoria: "Frutta", cho: 12, kcal: 47, proteine: 0.4, grassi: 0.2, porzione: 100, unita: "g" },
+            { id: 113, nome: "Melograno", categoria: "Frutta", cho: 19, kcal: 83, proteine: 1.7, grassi: 1.2, porzione: 100, unita: "g" },
+            
+            { id: 25, nome: "Pomodori", categoria: "Verdure", cho: 3.9, kcal: 18, proteine: 0.9, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 26, nome: "Patate", categoria: "Verdure", cho: 17, kcal: 77, proteine: 2, grassi: 0.1, porzione: 200, unita: "g" },
+            { id: 27, nome: "Patate dolci", categoria: "Verdure", cho: 20, kcal: 86, proteine: 1.6, grassi: 0.1, porzione: 150, unita: "g" },
+            { id: 28, nome: "Carote", categoria: "Verdure", cho: 10, kcal: 41, proteine: 0.9, grassi: 0.2, porzione: 100, unita: "g" },
+            { id: 29, nome: "Zucchine", categoria: "Verdure", cho: 3.1, kcal: 17, proteine: 1.2, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 30, nome: "Melanzane", categoria: "Verdure", cho: 6, kcal: 25, proteine: 1, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 31, nome: "Peperoni", categoria: "Verdure", cho: 6, kcal: 27, proteine: 0.9, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 32, nome: "Fagiolini", categoria: "Verdure", cho: 7, kcal: 31, proteine: 1.8, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 74, nome: "Carciofi", categoria: "Verdure", cho: 5, kcal: 22, proteine: 2.7, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 75, nome: "Radicchio", categoria: "Verdure", cho: 3, kcal: 13, proteine: 1.4, grassi: 0.1, porzione: 100, unita: "g" },
+            { id: 76, nome: "Rucola", categoria: "Verdure", cho: 2, kcal: 25, proteine: 2.6, grassi: 0.7, porzione: 50, unita: "g" },
+            { id: 77, nome: "Finocchi", categoria: "Verdure", cho: 7, kcal: 31, proteine: 1.2, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 114, nome: "Broccoli", categoria: "Verdure", cho: 7, kcal: 34, proteine: 2.8, grassi: 0.4, porzione: 150, unita: "g" },
+            { id: 115, nome: "Cavolfiore", categoria: "Verdure", cho: 5, kcal: 25, proteine: 1.9, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 116, nome: "Spinaci", categoria: "Verdure", cho: 3.6, kcal: 23, proteine: 2.9, grassi: 0.4, porzione: 150, unita: "g" },
+            { id: 117, nome: "Bieta", categoria: "Verdure", cho: 3.7, kcal: 19, proteine: 1.8, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 118, nome: "Lattuga", categoria: "Verdure", cho: 2.9, kcal: 15, proteine: 1.4, grassi: 0.2, porzione: 100, unita: "g" },
+            { id: 119, nome: "Cetrioli", categoria: "Verdure", cho: 3.6, kcal: 15, proteine: 0.7, grassi: 0.1, porzione: 150, unita: "g" },
+            { id: 120, nome: "Sedano", categoria: "Verdure", cho: 3, kcal: 16, proteine: 0.7, grassi: 0.2, porzione: 100, unita: "g" },
+            { id: 121, nome: "Asparagi", categoria: "Verdure", cho: 3.9, kcal: 20, proteine: 2.2, grassi: 0.1, porzione: 150, unita: "g" },
+            { id: 122, nome: "Barbabietole", categoria: "Verdure", cho: 10, kcal: 43, proteine: 1.6, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 123, nome: "Cavolo verza", categoria: "Verdure", cho: 6, kcal: 27, proteine: 2, grassi: 0.1, porzione: 150, unita: "g" },
+            { id: 124, nome: "Zucca", categoria: "Verdure", cho: 7, kcal: 26, proteine: 1, grassi: 0.1, porzione: 150, unita: "g" },
+            
+            { id: 33, nome: "Fagioli borlotti (cotti)", categoria: "Legumi", cho: 19, kcal: 127, proteine: 8, grassi: 0.5, porzione: 150, unita: "g" },
+            { id: 34, nome: "Ceci (cotti)", categoria: "Legumi", cho: 27, kcal: 164, proteine: 9, grassi: 2.6, porzione: 150, unita: "g" },
+            { id: 35, nome: "Lenticchie (cotte)", categoria: "Legumi", cho: 20, kcal: 116, proteine: 9, grassi: 0.4, porzione: 150, unita: "g" },
+            { id: 36, nome: "Fave fresche", categoria: "Legumi", cho: 11, kcal: 72, proteine: 5, grassi: 0.4, porzione: 150, unita: "g" },
+            { id: 37, nome: "Piselli (cotti)", categoria: "Legumi", cho: 14, kcal: 81, proteine: 5, grassi: 0.4, porzione: 150, unita: "g" },
+            { id: 125, nome: "Fagioli cannellini", categoria: "Legumi", cho: 23, kcal: 138, proteine: 9, grassi: 0.6, porzione: 150, unita: "g" },
+            { id: 126, nome: "Fagioli neri", categoria: "Legumi", cho: 24, kcal: 132, proteine: 8.9, grassi: 0.5, porzione: 150, unita: "g" },
+            { id: 127, nome: "Soia (cotta)", categoria: "Legumi", cho: 9, kcal: 173, proteine: 17, grassi: 9, porzione: 150, unita: "g" },
+            { id: 128, nome: "Cicerchie", categoria: "Legumi", cho: 22, kcal: 145, proteine: 10, grassi: 1.2, porzione: 150, unita: "g" },
+            
+            { id: 38, nome: "Latte intero", categoria: "Latticini", cho: 5, kcal: 64, proteine: 3.3, grassi: 3.6, porzione: 200, unita: "ml" },
+            { id: 39, nome: "Latte scremato", categoria: "Latticini", cho: 5, kcal: 36, proteine: 3.6, grassi: 0.2, porzione: 200, unita: "ml" },
+            { id: 40, nome: "Yogurt bianco", categoria: "Latticini", cho: 4.3, kcal: 61, proteine: 3.5, grassi: 3.3, porzione: 125, unita: "g" },
+            { id: 41, nome: "Yogurt greco", categoria: "Latticini", cho: 3.6, kcal: 97, proteine: 9, grassi: 5, porzione: 125, unita: "g" },
+            { id: 42, nome: "Mozzarella", categoria: "Latticini", cho: 2.5, kcal: 253, proteine: 18, grassi: 20, porzione: 100, unita: "g" },
+            { id: 43, nome: "Parmigiano", categoria: "Latticini", cho: 3.2, kcal: 392, proteine: 33, grassi: 28, porzione: 30, unita: "g" },
+            { id: 44, nome: "Ricotta", categoria: "Latticini", cho: 3.5, kcal: 146, proteine: 11, grassi: 11, porzione: 100, unita: "g" },
+            { id: 78, nome: "Pecorino romano", categoria: "Latticini", cho: 3, kcal: 387, proteine: 31, grassi: 27, porzione: 30, unita: "g" },
+            { id: 79, nome: "Gorgonzola", categoria: "Latticini", cho: 2, kcal: 330, proteine: 19, grassi: 27, porzione: 40, unita: "g" },
+            { id: 80, nome: "Fontina", categoria: "Latticini", cho: 1.6, kcal: 389, proteine: 25, grassi: 31, porzione: 40, unita: "g" },
+            
+            { id: 45, nome: "Gelato fiordilatte", categoria: "Dolci", cho: 24, kcal: 207, proteine: 4, grassi: 11, porzione: 100, unita: "g" },
+            { id: 46, nome: "Tiramisù", categoria: "Dolci", cho: 32, kcal: 325, proteine: 6, grassi: 18, porzione: 120, unita: "g" },
+            { id: 47, nome: "Crostata", categoria: "Dolci", cho: 56, kcal: 385, proteine: 5, grassi: 16, porzione: 100, unita: "g" },
+            { id: 48, nome: "Biscotti secchi", categoria: "Dolci", cho: 72, kcal: 435, proteine: 7, grassi: 14, porzione: 40, unita: "g" },
+            { id: 49, nome: "Cornetto vuoto", categoria: "Dolci", cho: 50, kcal: 411, proteine: 8, grassi: 21, porzione: 70, unita: "g" },
+            { id: 50, nome: "Miele", categoria: "Dolci", cho: 82, kcal: 304, proteine: 0.3, grassi: 0, porzione: 20, unita: "g" },
+            { id: 86, nome: "Cannolo siciliano", categoria: "Dolci", cho: 48, kcal: 395, proteine: 7, grassi: 20, porzione: 100, unita: "g" },
+            { id: 87, nome: "Pandoro", categoria: "Dolci", cho: 59, kcal: 405, proteine: 7, grassi: 15, porzione: 80, unita: "g" },
+            { id: 88, nome: "Panettone", categoria: "Dolci", cho: 56, kcal: 390, proteine: 7, grassi: 14, porzione: 80, unita: "g" },
+            { id: 89, nome: "Pastiera napoletana", categoria: "Dolci", cho: 52, kcal: 365, proteine: 8, grassi: 16, porzione: 120, unita: "g" },
+            { id: 90, nome: "Babà", categoria: "Dolci", cho: 48, kcal: 335, proteine: 4, grassi: 12, porzione: 80, unita: "g" },
+            
+            { id: 51, nome: "Pizza margherita", categoria: "Primi", cho: 33, kcal: 271, proteine: 11, grassi: 10, porzione: 250, unita: "g" },
+            { id: 52, nome: "Risotto ai funghi", categoria: "Primi", cho: 28, kcal: 185, proteine: 4.5, grassi: 7, porzione: 250, unita: "g" },
+            { id: 53, nome: "Pasta al pomodoro", categoria: "Primi", cho: 45, kcal: 285, proteine: 9, grassi: 5, porzione: 250, unita: "g" },
+            { id: 54, nome: "Pasta alla carbonara", categoria: "Primi", cho: 38, kcal: 445, proteine: 18, grassi: 26, porzione: 250, unita: "g" },
+            { id: 55, nome: "Lasagne", categoria: "Primi", cho: 25, kcal: 235, proteine: 12, grassi: 13, porzione: 250, unita: "g" },
+            { id: 70, nome: "Arancini siciliani", categoria: "Primi", cho: 42, kcal: 295, proteine: 8, grassi: 12, porzione: 150, unita: "g" },
+            { id: 71, nome: "Supplì romani", categoria: "Primi", cho: 38, kcal: 265, proteine: 9, grassi: 11, porzione: 120, unita: "g" },
+            { id: 73, nome: "Panzerotti", categoria: "Primi", cho: 45, kcal: 385, proteine: 11, grassi: 18, porzione: 150, unita: "g" },
+            { id: 84, nome: "Gnocchi di patate", categoria: "Primi", cho: 32, kcal: 150, proteine: 3, grassi: 1, porzione: 200, unita: "g" },
+            { id: 85, nome: "Ravioli ricotta e spinaci", categoria: "Primi", cho: 35, kcal: 225, proteine: 9, grassi: 8, porzione: 200, unita: "g" },
+            
+            { id: 56, nome: "Petto di pollo", categoria: "Proteine", cho: 0, kcal: 165, proteine: 31, grassi: 3.6, porzione: 150, unita: "g" },
+            { id: 57, nome: "Tonno in scatola", categoria: "Proteine", cho: 0, kcal: 116, proteine: 26, grassi: 1, porzione: 80, unita: "g" },
+            { id: 58, nome: "Salmone", categoria: "Proteine", cho: 0, kcal: 208, proteine: 20, grassi: 13, porzione: 150, unita: "g" },
+            { id: 59, nome: "Branzino", categoria: "Proteine", cho: 0, kcal: 97, proteine: 20, grassi: 1.5, porzione: 150, unita: "g" },
+            { id: 60, nome: "Uova", categoria: "Proteine", cho: 0.6, kcal: 143, proteine: 13, grassi: 10, porzione: 100, unita: "g" },
+            { id: 81, nome: "Prosciutto crudo", categoria: "Proteine", cho: 0, kcal: 159, proteine: 26, grassi: 6, porzione: 50, unita: "g" },
+            { id: 82, nome: "Prosciutto cotto", categoria: "Proteine", cho: 0.9, kcal: 132, proteine: 20, grassi: 5, porzione: 50, unita: "g" },
+            { id: 83, nome: "Bresaola", categoria: "Proteine", cho: 0, kcal: 151, proteine: 32, grassi: 2, porzione: 50, unita: "g" },
+            { id: 129, nome: "Tacchino", categoria: "Proteine", cho: 0, kcal: 135, proteine: 29, grassi: 1, porzione: 150, unita: "g" },
+            { id: 130, nome: "Manzo magro", categoria: "Proteine", cho: 0, kcal: 250, proteine: 26, grassi: 15, porzione: 150, unita: "g" },
+            { id: 131, nome: "Vitello", categoria: "Proteine", cho: 0, kcal: 107, proteine: 20, grassi: 2.7, porzione: 150, unita: "g" },
+            { id: 132, nome: "Maiale magro", categoria: "Proteine", cho: 0, kcal: 143, proteine: 21, grassi: 6, porzione: 150, unita: "g" },
+            { id: 133, nome: "Orata", categoria: "Proteine", cho: 0, kcal: 121, proteine: 20, grassi: 3.8, porzione: 150, unita: "g" },
+            { id: 134, nome: "Sogliola", categoria: "Proteine", cho: 0, kcal: 86, proteine: 18, grassi: 1.2, porzione: 150, unita: "g" },
+            { id: 135, nome: "Merluzzo", categoria: "Proteine", cho: 0, kcal: 82, proteine: 18, grassi: 0.7, porzione: 150, unita: "g" },
+            { id: 136, nome: "Gamberi", categoria: "Proteine", cho: 0, kcal: 106, proteine: 24, grassi: 0.3, porzione: 100, unita: "g" },
+            { id: 137, nome: "Calamari", categoria: "Proteine", cho: 3.1, kcal: 92, proteine: 16, grassi: 1.4, porzione: 150, unita: "g" },
+            { id: 138, nome: "Cozze", categoria: "Proteine", cho: 3.7, kcal: 86, proteine: 12, grassi: 2.2, porzione: 100, unita: "g" },
+            { id: 139, nome: "Speck", categoria: "Proteine", cho: 0, kcal: 303, proteine: 28, grassi: 21, porzione: 50, unita: "g" },
+            { id: 140, nome: "Mortadella", categoria: "Proteine", cho: 0, kcal: 288, proteine: 14, grassi: 25, porzione: 50, unita: "g" },
+            
+            { id: 61, nome: "Olio extravergine", categoria: "Condimenti", cho: 0, kcal: 884, proteine: 0, grassi: 100, porzione: 10, unita: "g" },
+            { id: 62, nome: "Pesto", categoria: "Condimenti", cho: 4, kcal: 454, proteine: 5, grassi: 47, porzione: 30, unita: "g" },
+            { id: 63, nome: "Sugo al pomodoro", categoria: "Condimenti", cho: 8, kcal: 45, proteine: 1.5, grassi: 2, porzione: 100, unita: "g" },
+            { id: 91, nome: "Olive verdi", categoria: "Condimenti", cho: 1, kcal: 115, proteine: 0.8, grassi: 11, porzione: 50, unita: "g" },
+            { id: 92, nome: "Olive nere", categoria: "Condimenti", cho: 6, kcal: 235, proteine: 1.5, grassi: 24, porzione: 50, unita: "g" },
+            { id: 93, nome: "Capperi", categoria: "Condimenti", cho: 3, kcal: 23, proteine: 2.4, grassi: 0.9, porzione: 20, unita: "g" },
+            
+            { id: 64, nome: "Noci", categoria: "Frutta secca", cho: 7, kcal: 654, proteine: 15, grassi: 65, porzione: 30, unita: "g" },
+            { id: 65, nome: "Mandorle", categoria: "Frutta secca", cho: 9, kcal: 579, proteine: 21, grassi: 50, porzione: 30, unita: "g" },
+            { id: 66, nome: "Pistacchi", categoria: "Frutta secca", cho: 11, kcal: 562, proteine: 20, grassi: 45, porzione: 30, unita: "g" },
+            { id: 141, nome: "Nocciole", categoria: "Frutta secca", cho: 6, kcal: 628, proteine: 15, grassi: 61, porzione: 30, unita: "g" },
+            { id: 142, nome: "Anacardi", categoria: "Frutta secca", cho: 30, kcal: 553, proteine: 18, grassi: 44, porzione: 30, unita: "g" },
+            { id: 143, nome: "Pinoli", categoria: "Frutta secca", cho: 9, kcal: 673, proteine: 14, grassi: 68, porzione: 30, unita: "g" },
+            { id: 144, nome: "Arachidi", categoria: "Frutta secca", cho: 16, kcal: 567, proteine: 26, grassi: 49, porzione: 30, unita: "g" },
+            { id: 145, nome: "Semi di girasole", categoria: "Frutta secca", cho: 20, kcal: 584, proteine: 21, grassi: 51, porzione: 30, unita: "g" },
+            { id: 146, nome: "Semi di zucca", categoria: "Frutta secca", cho: 14, kcal: 559, proteine: 30, grassi: 49, porzione: 30, unita: "g" },
+            
+            { id: 67, nome: "Succo d'arancia", categoria: "Bevande", cho: 11, kcal: 45, proteine: 0.7, grassi: 0.2, porzione: 200, unita: "ml" },
+            { id: 68, nome: "Cola", categoria: "Bevande", cho: 11, kcal: 42, proteine: 0, grassi: 0, porzione: 200, unita: "ml" },
+            { id: 69, nome: "Caffè zuccherato", categoria: "Bevande", cho: 5, kcal: 20, proteine: 0.1, grassi: 0, porzione: 100, unita: "ml" },
+            { id: 147, nome: "Tè freddo", categoria: "Bevande", cho: 7, kcal: 28, proteine: 0, grassi: 0, porzione: 200, unita: "ml" },
+            { id: 148, nome: "Birra", categoria: "Bevande", cho: 4, kcal: 43, proteine: 0.5, grassi: 0, porzione: 330, unita: "ml" },
+            { id: 149, nome: "Vino rosso", categoria: "Bevande", cho: 2.6, kcal: 85, proteine: 0.1, grassi: 0, porzione: 125, unita: "ml" },
+            { id: 150, nome: "Vino bianco", categoria: "Bevande", cho: 2.7, kcal: 82, proteine: 0.1, grassi: 0, porzione: 125, unita: "ml" },
+            { id: 151, nome: "Aperol Spritz", categoria: "Bevande", cho: 14, kcal: 125, proteine: 0, grassi: 0, porzione: 200, unita: "ml" },
+            { id: 152, nome: "Latte di mandorla", categoria: "Bevande", cho: 0.3, kcal: 24, proteine: 1, grassi: 2.5, porzione: 200, unita: "ml" },
+            { id: 153, nome: "Latte di soia", categoria: "Bevande", cho: 3, kcal: 54, proteine: 3.3, grassi: 1.8, porzione: 200, unita: "ml" },
+            { id: 154, nome: "Smoothie frutta", categoria: "Bevande", cho: 15, kcal: 65, proteine: 0.8, grassi: 0.3, porzione: 200, unita: "ml" },
+            
+            { id: 72, nome: "Piadina", categoria: "Cereali", cho: 55, kcal: 365, proteine: 8, grassi: 14, porzione: 100, unita: "g" },
+            { id: 155, nome: "Bagel", categoria: "Cereali", cho: 53, kcal: 275, proteine: 11, grassi: 1.5, porzione: 100, unita: "g" },
+            { id: 156, nome: "Ciabatta", categoria: "Cereali", cho: 51, kcal: 271, proteine: 9, grassi: 2.5, porzione: 100, unita: "g" },
+            { id: 157, nome: "Pane carasau", categoria: "Cereali", cho: 72, kcal: 385, proteine: 11, grassi: 2.5, porzione: 50, unita: "g" },
+            { id: 158, nome: "Riso basmati", categoria: "Cereali", cho: 77, kcal: 350, proteine: 8, grassi: 0.6, porzione: 80, unita: "g crudo" },
+            { id: 159, nome: "Riso venere", categoria: "Cereali", cho: 73, kcal: 356, proteine: 8, grassi: 3.3, porzione: 80, unita: "g crudo" },
+            { id: 160, nome: "Pasta integrale", categoria: "Cereali", cho: 62, kcal: 324, proteine: 13, grassi: 2.5, porzione: 80, unita: "g cruda" },
+            { id: 161, nome: "Pasta di farro", categoria: "Cereali", cho: 67, kcal: 343, proteine: 14, grassi: 2.5, porzione: 80, unita: "g cruda" },
+            { id: 162, nome: "Pasta di legumi", categoria: "Cereali", cho: 44, kcal: 321, proteine: 25, grassi: 2.5, porzione: 80, unita: "g cruda" },
+            { id: 163, nome: "Tortillas", categoria: "Cereali", cho: 46, kcal: 293, proteine: 7, grassi: 7, porzione: 100, unita: "g" },
+            { id: 164, nome: "Chips di mais", categoria: "Cereali", cho: 63, kcal: 498, proteine: 7, grassi: 25, porzione: 50, unita: "g" },
+            
+            { id: 165, nome: "Avocado", categoria: "Frutta", cho: 9, kcal: 160, proteine: 2, grassi: 15, porzione: 100, unita: "g" },
+            { id: 166, nome: "Cocco fresco", categoria: "Frutta", cho: 15, kcal: 354, proteine: 3.3, grassi: 33, porzione: 50, unita: "g" },
+            { id: 167, nome: "Datteri", categoria: "Frutta", cho: 75, kcal: 282, proteine: 2.5, grassi: 0.4, porzione: 40, unita: "g" },
+            { id: 168, nome: "Fichi secchi", categoria: "Frutta", cho: 64, kcal: 249, proteine: 3.3, grassi: 0.9, porzione: 40, unita: "g" },
+            { id: 169, nome: "Prugne secche", categoria: "Frutta", cho: 64, kcal: 240, proteine: 2.2, grassi: 0.4, porzione: 40, unita: "g" },
+            { id: 170, nome: "Albicocche secche", categoria: "Frutta", cho: 63, kcal: 241, proteine: 3.4, grassi: 0.5, porzione: 40, unita: "g" },
+            { id: 171, nome: "Uva passa", categoria: "Frutta", cho: 79, kcal: 299, proteine: 3.1, grassi: 0.5, porzione: 40, unita: "g" },
+            { id: 172, nome: "Papaya", categoria: "Frutta", cho: 11, kcal: 43, proteine: 0.5, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 173, nome: "Maracuja", categoria: "Frutta", cho: 13, kcal: 97, proteine: 2.2, grassi: 0.7, porzione: 100, unita: "g" },
+            
+            { id: 174, nome: "Porro", categoria: "Verdure", cho: 14, kcal: 61, proteine: 1.5, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 175, nome: "Funghi porcini", categoria: "Verdure", cho: 3.1, kcal: 22, proteine: 3.1, grassi: 0.3, porzione: 100, unita: "g" },
+            { id: 176, nome: "Funghi champignon", categoria: "Verdure", cho: 3.3, kcal: 22, proteine: 3.1, grassi: 0.3, porzione: 100, unita: "g" },
+            { id: 177, nome: "Cavolo nero", categoria: "Verdure", cho: 9, kcal: 49, proteine: 4.3, grassi: 0.9, porzione: 150, unita: "g" },
+            { id: 178, nome: "Cavolini Bruxelles", categoria: "Verdure", cho: 9, kcal: 43, proteine: 3.4, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 179, nome: "Rape rosse", categoria: "Verdure", cho: 10, kcal: 43, proteine: 1.6, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 180, nome: "Topinambur", categoria: "Verdure", cho: 17, kcal: 73, proteine: 2, grassi: 0.1, porzione: 150, unita: "g" },
+            
+            { id: 181, nome: "Hummus", categoria: "Legumi", cho: 14, kcal: 166, proteine: 8, grassi: 10, porzione: 100, unita: "g" },
+            { id: 182, nome: "Tofu", categoria: "Legumi", cho: 1.9, kcal: 76, proteine: 8, grassi: 4.8, porzione: 100, unita: "g" },
+            { id: 183, nome: "Tempeh", categoria: "Legumi", cho: 9, kcal: 193, proteine: 19, grassi: 11, porzione: 100, unita: "g" },
+            { id: 184, nome: "Edamame", categoria: "Legumi", cho: 9, kcal: 122, proteine: 11, grassi: 5, porzione: 100, unita: "g" },
+            
+            { id: 185, nome: "Burrata", categoria: "Latticini", cho: 3, kcal: 330, proteine: 17, grassi: 28, porzione: 100, unita: "g" },
+            { id: 186, nome: "Stracchino", categoria: "Latticini", cho: 1, kcal: 300, proteine: 18, grassi: 25, porzione: 50, unita: "g" },
+            { id: 187, nome: "Mascarpone", categoria: "Latticini", cho: 3, kcal: 455, proteine: 5, grassi: 47, porzione: 50, unita: "g" },
+            { id: 188, nome: "Scamorza", categoria: "Latticini", cho: 1, kcal: 334, proteine: 25, grassi: 26, porzione: 50, unita: "g" },
+            { id: 189, nome: "Provolone", categoria: "Latticini", cho: 2, kcal: 351, proteine: 28, grassi: 27, porzione: 50, unita: "g" },
+            { id: 190, nome: "Caciocavallo", categoria: "Latticini", cho: 2, kcal: 330, proteine: 26, grassi: 25, porzione: 50, unita: "g" },
+            { id: 191, nome: "Yogurt greco 0%", categoria: "Latticini", cho: 3.6, kcal: 59, proteine: 10, grassi: 0.4, porzione: 125, unita: "g" },
+            { id: 192, nome: "Kefir", categoria: "Latticini", cho: 5, kcal: 61, proteine: 3.3, grassi: 3.5, porzione: 200, unita: "ml" },
+            
+            { id: 193, nome: "Cioccolato fondente 70%", categoria: "Dolci", cho: 46, kcal: 528, proteine: 8, grassi: 35, porzione: 30, unita: "g" },
+            { id: 194, nome: "Cioccolato al latte", categoria: "Dolci", cho: 57, kcal: 535, proteine: 8, guarissi: 30, porzione: 30, unita: "g" },
+            { id: 195, nome: "Nutella", categoria: "Dolci", cho: 57, kcal: 539, proteine: 6, grassi: 31, porzione: 20, unita: "g" },
+            { id: 196, nome: "Marmellata", categoria: "Dolci", cho: 60, kcal: 240, proteine: 0.4, grassi: 0.1, porzione: 20, unita: "g" },
+            { id: 197, nome: "Gelato al cioccolato", categoria: "Dolci", cho: 28, kcal: 216, proteine: 3.8, grassi: 11, porzione: 100, unita: "g" },
+            { id: 198, nome: "Sorbetto", categoria: "Dolci", cho: 30, kcal: 120, proteine: 0.3, grassi: 0.1, porzione: 100, unita: "g" },
+            { id: 199, nome: "Sfogliatella", categoria: "Dolci", cho: 52, kcal: 425, proteine: 6, grassi: 22, porzione: 100, unita: "g" },
+            { id: 200, nome: "Maritozzo", categoria: "Dolci", cho: 48, kcal: 380, proteine: 5, grassi: 19, porzione: 100, unita: "g" },
+            { id: 201, nome: "Bombolone", categoria: "Dolci", cho: 54, kcal: 395, proteine: 6, grassi: 19, porzione: 80, unita: "g" },
+            { id: 202, nome: "Ciambella", categoria: "Dolci", cho: 57, kcal: 375, proteine: 7, grassi: 12, porzione: 80, unita: "g" },
+            { id: 203, nome: "Amaretti", categoria: "Dolci", cho: 68, kcal: 407, proteine: 8, grassi: 12, porzione: 40, unita: "g" },
+            { id: 204, nome: "Savoiardi", categoria: "Dolci", cho: 75, kcal: 392, proteine: 9, grassi: 6, porzione: 40, unita: "g" },
+            
+            { id: 205, nome: "Sushi nigiri salmone", categoria: "Primi", cho: 8, kcal: 65, proteine: 4, grassi: 2, porzione: 30, unita: "g" },
+            { id: 206, nome: "Sushi roll avocado", categoria: "Primi", cho: 20, kcal: 140, proteine: 2.5, grassi: 5.5, porzione: 100, unita: "g" },
+            { id: 207, nome: "Ravioli di carne", categoria: "Primi", cho: 33, kcal: 242, proteine: 12, grassi: 10, porzione: 200, unita: "g" },
+            { id: 208, nome: "Tortellini in brodo", categoria: "Primi", cho: 28, kcal: 180, proteine: 8, grassi: 6, porzione: 200, unita: "g" },
+            { id: 209, nome: "Pesto alla trapanese", categoria: "Condimenti", cho: 6, kcal: 320, proteine: 4, grassi: 30, porzione: 30, unita: "g" },
+            { id: 210, nome: "Carbonara di zucchine", categoria: "Primi", cho: 35, kcal: 320, proteine: 14, grassi: 15, porzione: 250, unita: "g" },
+            
+            { id: 211, nome: "Polpo", categoria: "Proteine", cho: 2, kcal: 82, proteine: 15, grassi: 1, porzione: 150, unita: "g" },
+            { id: 212, nome: "Seppie", categoria: "Proteine", cho: 0.7, kcal: 79, proteine: 16, grassi: 1.5, porzione: 150, unita: "g" },
+            { id: 213, nome: "Vongole", categoria: "Proteine", cho: 2.6, kcal: 72, proteine: 13, grassi: 0.9, porzione: 100, unita: "g" },
+            { id: 214, nome: "Cozze", categoria: "Proteine", cho: 3.7, kcal: 86, proteine: 12, grassi: 2.2, porzione: 100, unita: "g" },
+            { id: 215, nome: "Acciughe", categoria: "Proteine", cho: 0, kcal: 131, proteine: 21, grassi: 4.8, porzione: 50, unita: "g" },
+            { id: 216, nome: "Sardine", categoria: "Proteine", cho: 0, kcal: 208, proteine: 25, grassi: 11, porzione: 100, unita: "g" },
+            { id: 217, nome: "Trota", categoria: "Proteine", cho: 0, kcal: 119, proteine: 19, grassi: 5, porzione: 150, unita: "g" },
+            { id: 218, nome: "Pesce spada", categoria: "Proteine", cho: 0, kcal: 172, proteine: 19, grassi: 4, porzione: 150, unita: "g" },
+            { id: 219, nome: "Coniglio", categoria: "Proteine", cho: 0, kcal: 137, proteine: 22, grassi: 5, porzione: 150, unita: "g" },
+            { id: 220, nome: "Agnello", categoria: "Proteine", cho: 0, kcal: 234, proteine: 25, grassi: 15, porzione: 150, unita: "g" },
+            { id: 221, nome: "Coppa", categoria: "Proteine", cho: 0, kcal: 298, proteine: 27, grassi: 21, porzione: 50, unita: "g" },
+            { id: 222, nome: "Salame", categoria: "Proteine", cho: 1.2, kcal: 336, proteine: 22, grassi: 27, porzione: 50, unita: "g" },
+            
+            { id: 223, nome: "Aceto balsamico", categoria: "Condimenti", cho: 15, kcal: 88, proteine: 0.5, grassi: 0, porzione: 10, unita: "ml" },
+            { id: 224, nome: "Salsa di soia", categoria: "Condimenti", cho: 4.9, kcal: 53, proteine: 6, grassi: 0, porzione: 15, unita: "ml" },
+            { id: 225, nome: "Maionese", categoria: "Condimenti", cho: 1, kcal: 680, proteine: 1, grassi: 75, porzione: 15, unita: "g" },
+            { id: 226, nome: "Ketchup", categoria: "Condimenti", cho: 27, kcal: 112, proteine: 1.2, grassi: 0.1, porzione: 20, unita: "g" },
+            { id: 227, nome: "Senape", categoria: "Condimenti", cho: 8, kcal: 66, proteine: 4, grassi: 3.3, porzione: 15, unita: "g" },
+            { id: 228, nome: "Pesto rosso", categoria: "Condimenti", cho: 5, kcal: 380, proteine: 5, grassi: 37, porzione: 30, unita: "g" },
+            { id: 229, nome: "Burro", categoria: "Condimenti", cho: 0.1, kcal: 717, proteine: 0.9, grassi: 81, porzione: 10, unita: "g" },
+            { id: 230, nome: "Strutto", categoria: "Condimenti", cho: 0, kcal: 902, proteine: 0, grassi: 100, porzione: 10, unita: "g" },
+            
+            { id: 231, nome: "Mele cotogne", categoria: "Frutta", cho: 15, kcal: 57, proteine: 0.4, grassi: 0.1, porzione: 150, unita: "g" },
+            { id: 232, nome: "Pere Kaiser", categoria: "Frutta", cho: 16, kcal: 58, proteine: 0.4, grassi: 0.1, porzione: 150, unita: "g" },
+            { id: 233, nome: "Nespole giapponesi", categoria: "Frutta", cho: 12, kcal: 47, proteine: 0.4, grassi: 0.2, porzione: 100, unita: "g" },
+            { id: 234, nome: "Clementine", categoria: "Frutta", cho: 12, kcal: 47, proteine: 0.9, grassi: 0.2, porzione: 100, unita: "g" },
+            { id: 235, nome: "Pompelmo rosa", categoria: "Frutta", cho: 11, kcal: 42, proteine: 0.8, grassi: 0.1, porzione: 150, unita: "g" },
+            { id: 236, nome: "Susine", categoria: "Frutta", cho: 11, kcal: 46, proteine: 0.7, grassi: 0.3, porzione: 100, unita: "g" },
+            { id: 237, nome: "Ribes", categoria: "Frutta", cho: 14, kcal: 56, proteine: 1.4, grassi: 0.2, porzione: 100, unita: "g" },
+            { id: 238, nome: "Uva spina", categoria: "Frutta", cho: 10, kcal: 44, proteine: 0.9, grassi: 0.6, porzione: 100, unita: "g" },
+            { id: 239, nome: "Litchi", categoria: "Frutta", cho: 17, kcal: 66, proteine: 0.8, grassi: 0.4, porzione: 100, unita: "g" },
+            { id: 240, nome: "Mango secco", categoria: "Frutta", cho: 78, kcal: 319, proteine: 2.5, grassi: 1.2, porzione: 40, unita: "g" },
+            { id: 241, nome: "Ananas disidratato", categoria: "Frutta", cho: 82, kcal: 338, proteine: 1.5, grassi: 1, porzione: 40, unita: "g" },
+            { id: 242, nome: "Banana chips", categoria: "Frutta", cho: 58, kcal: 519, proteine: 2.3, grassi: 34, porzione: 40, unita: "g" },
+            
+            { id: 243, nome: "Verza rossa", categoria: "Verdure", cho: 7, kcal: 31, proteine: 1.4, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 244, nome: "Pak choi", categoria: "Verdure", cho: 2.2, kcal: 13, proteine: 1.5, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 245, nome: "Catalogna", categoria: "Verdure", cho: 4.5, kcal: 23, proteine: 1.5, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 246, nome: "Cicoria", categoria: "Verdure", cho: 4.7, kcal: 23, proteine: 1.7, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 247, nome: "Broccoletti", categoria: "Verdure", cho: 4.5, kcal: 22, proteine: 3.2, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 248, nome: "Cime di rapa", categoria: "Verdure", cho: 2.8, kcal: 22, proteine: 2.9, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 249, nome: "Friggitelli", categoria: "Verdure", cho: 6, kcal: 27, proteine: 0.9, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 250, nome: "Peperoncini", categoria: "Verdure", cho: 9, kcal: 40, proteine: 2, grassi: 0.4, porzione: 50, unita: "g" },
+            { id: 251, nome: "Cavolo cinese", categoria: "Verdure", cho: 3.2, kcal: 16, proteine: 1.5, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 252, nome: "Okra", categoria: "Verdure", cho: 7, kcal: 33, proteine: 1.9, grassi: 0.2, porzione: 150, unita: "g" },
+            { id: 253, nome: "Daikon", categoria: "Verdure", cho: 4.1, kcal: 18, proteine: 0.6, grassi: 0.1, porzione: 100, unita: "g" },
+            { id: 254, nome: "Pastinaca", categoria: "Verdure", cho: 18, kcal: 75, proteine: 1.2, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 255, nome: "Rafano", categoria: "Verdure", cho: 11, kcal: 48, proteine: 1.2, grassi: 0.7, porzione: 50, unita: "g" },
+            
+            { id: 256, nome: "Fagioli azuki", categoria: "Legumi", cho: 25, kcal: 128, proteine: 7.5, grassi: 0.1, porzione: 150, unita: "g" },
+            { id: 257, nome: "Fagioli mung", categoria: "Legumi", cho: 19, kcal: 105, proteine: 7, grassi: 0.4, porzione: 150, unita: "g" },
+            { id: 258, nome: "Fagioli borlotti secchi (cotti)", categoria: "Legumi", cho: 22, kcal: 139, proteine: 9, grassi: 0.8, porzione: 150, unita: "g" },
+            { id: 259, nome: "Fagioli bianchi di Spagna", categoria: "Legumi", cho: 25, kcal: 140, proteine: 9.7, grassi: 0.7, porzione: 150, unita: "g" },
+            { id: 260, nome: "Lenticchie rosse", categoria: "Legumi", cho: 20, kcal: 116, proteine: 9, grassi: 0.4, porzione: 150, unita: "g" },
+            { id: 261, nome: "Lenticchie nere", categoria: "Legumi", cho: 20, kcal: 116, proteine: 9, grassi: 0.4, porzione: 150, unita: "g" },
+            { id: 262, nome: "Ceci neri", categoria: "Legumi", cho: 27, kcal: 164, proteine: 9, grassi: 2.6, porzione: 150, unita: "g" },
+            { id: 263, nome: "Lupini", categoria: "Legumi", cho: 7, kcal: 116, proteine: 16, grassi: 3, porzione: 100, unita: "g" },
+            { id: 264, nome: "Falafel", categoria: "Legumi", cho: 18, kcal: 333, proteine: 13, grassi: 18, porzione: 100, unita: "g" },
+            { id: 265, nome: "Seitan", categoria: "Legumi", cho: 14, kcal: 370, proteine: 75, grassi: 1.9, porzione: 100, unita: "g" },
+            
+            { id: 266, nome: "Miglio", categoria: "Cereali", cho: 73, kcal: 378, proteine: 11, grassi: 4.2, porzione: 80, unita: "g crudo" },
+            { id: 267, nome: "Amaranto", categoria: "Cereali", cho: 65, kcal: 371, proteine: 14, grassi: 7, porzione: 80, unita: "g crudo" },
+            { id: 268, nome: "Grano saraceno", categoria: "Cereali", cho: 71, kcal: 343, proteine: 13, grassi: 3.4, porzione: 80, unita: "g crudo" },
+            { id: 269, nome: "Kamut", categoria: "Cereali", cho: 68, kcal: 337, proteine: 15, grassi: 2.2, porzione: 80, unita: "g crudo" },
+            { id: 270, nome: "Soba (noodles)", categoria: "Cereali", cho: 24, kcal: 99, proteine: 5, grassi: 0.1, porzione: 200, unita: "g cotti" },
+            { id: 271, nome: "Udon (noodles)", categoria: "Cereali", cho: 21, kcal: 99, proteine: 3, grassi: 0.5, porzione: 200, unita: "g cotti" },
+            { id: 272, nome: "Ramen noodles", categoria: "Cereali", cho: 52, kcal: 436, proteine: 10, grassi: 17, porzione: 100, unita: "g secchi" },
+            { id: 273, nome: "Baguette", categoria: "Cereali", cho: 55, kcal: 274, proteine: 9, grassi: 1.3, porzione: 100, unita: "g" },
+            { id: 274, nome: "Pancarrè", categoria: "Cereali", cho: 49, kcal: 267, proteine: 8, grassi: 3.3, porzione: 100, unita: "g" },
+            { id: 275, nome: "Michetta", categoria: "Cereali", cho: 63, kcal: 289, proteine: 8, grassi: 0.5, porzione: 80, unita: "g" },
+            { id: 276, nome: "Rosetta", categoria: "Cereali", cho: 58, kcal: 269, proteine: 8, grassi: 1.5, porzione: 80, unita: "g" },
+            { id: 277, nome: "Crackers salati", categoria: "Cereali", cho: 68, kcal: 428, proteine: 10, grassi: 11, porzione: 40, unita: "g" },
+            { id: 278, nome: "Pane azimo", categoria: "Cereali", cho: 83, kcal: 377, proteine: 11, grassi: 2, porzione: 50, unita: "g" },
+            { id: 279, nome: "Pretzel", categoria: "Cereali", cho: 76, kcal: 381, proteine: 10, grassi: 3, porzione: 50, unita: "g" },
+            
+            { id: 280, nome: "Asiago", categoria: "Latticini", cho: 2, kcal: 356, proteine: 28, grassi: 27, porzione: 50, unita: "g" },
+            { id: 281, nome: "Taleggio", categoria: "Latticini", cho: 2, kcal: 315, proteine: 19, grassi: 26, porzione: 50, unita: "g" },
+            { id: 282, nome: "Robiola", categoria: "Latticini", cho: 2, kcal: 325, proteine: 18, grassi: 28, porzione: 50, unita: "g" },
+            { id: 283, nome: "Crescenza", categoria: "Latticini", cho: 2, kcal: 281, proteine: 18, grassi: 23, porzione: 50, unita: "g" },
+            { id: 284, nome: "Emmental", categoria: "Latticini", cho: 1.5, kcal: 380, proteine: 28, grassi: 29, porzione: 50, unita: "g" },
+            { id: 285, nome: "Grana Padano", categoria: "Latticini", cho: 0, kcal: 383, proteine: 33, grassi: 28, porzione: 30, unita: "g" },
+            { id: 286, nome: "Pecorino sardo", categoria: "Latticini", cho: 4, kcal: 390, proteine: 25, grassi: 32, porzione: 30, unita: "g" },
+            { id: 287, nome: "Fiocchi di latte", categoria: "Latticini", cho: 3.4, kcal: 98, proteine: 11, grassi: 4.3, porzione: 125, unita: "g" },
+            { id: 288, nome: "Quark", categoria: "Latticini", cho: 4, kcal: 80, proteine: 12, grassi: 0.2, porzione: 125, unita: "g" },
+            { id: 289, nome: "Philadelphia", categoria: "Latticini", cho: 4, kcal: 342, proteine: 6, grassi: 34, porzione: 50, unita: "g" },
+            { id: 290, nome: "Latte di cocco", categoria: "Latticini", cho: 6, kcal: 230, proteine: 2.3, grassi: 24, porzione: 200, unita: "ml" },
+            
+            { id: 291, nome: "Colomba pasquale", categoria: "Dolci", cho: 55, kcal: 390, proteine: 7, grassi: 15, porzione: 80, unita: "g" },
+            { id: 292, nome: "Zeppole", categoria: "Dolci", cho: 45, kcal: 385, proteine: 5, grassi: 21, porzione: 100, unita: "g" },
+            { id: 293, nome: "Cassata siciliana", categoria: "Dolci", cho: 53, kcal: 395, proteine: 6, grassi: 19, porzione: 120, unita: "g" },
+            { id: 294, nome: "Torrone", categoria: "Dolci", cho: 65, kcal: 479, proteine: 10, grassi: 21, porzione: 40, unita: "g" },
+            { id: 295, nome: "Crema catalana", categoria: "Dolci", cho: 24, kcal: 205, proteine: 5, grassi: 11, porzione: 150, unita: "g" },
+            { id: 296, nome: "Panna cotta", categoria: "Dolci", cho: 18, kcal: 235, proteine: 3, grassi: 18, porzione: 120, unita: "g" },
+            { id: 297, nome: "Budino al cioccolato", categoria: "Dolci", cho: 22, kcal: 145, proteine: 4, grassi: 5, porzione: 125, unita: "g" },
+            { id: 298, nome: "Tartufo al cioccolato", categoria: "Dolci", cho: 35, kcal: 285, proteine: 4, grassi: 16, porzione: 100, unita: "g" },
+            { id: 299, nome: "Profiteroles", categoria: "Dolci", cho: 38, kcal: 315, proteine: 6, grassi: 17, porzione: 120, unita: "g" },
+            { id: 300, nome: "Crêpes Nutella", categoria: "Dolci", cho: 42, kcal: 320, proteine: 6, grassi: 14, porzione: 120, unita: "g" },
+            { id: 301, nome: "Waffle", categoria: "Dolci", cho: 48, kcal: 291, proteine: 7, grassi: 10, porzione: 100, unita: "g" },
+            { id: 302, nome: "Muffin al cioccolato", categoria: "Dolci", cho: 51, kcal: 425, proteine: 6, grassi: 21, porzione: 80, unita: "g" },
+            { id: 303, nome: "Brownie", categoria: "Dolci", cho: 48, kcal: 466, proteine: 5, grassi: 28, porzione: 80, unita: "g" },
+            { id: 304, nome: "Cheesecake", categoria: "Dolci", cho: 32, kcal: 321, proteine: 6, grassi: 20, porzione: 120, unita: "g" },
+            { id: 305, nome: "Strudel di mele", categoria: "Dolci", cho: 44, kcal: 274, proteine: 4, grassi: 11, porzione: 120, unita: "g" },
+            
+            { id: 306, nome: "Tonno fresco", categoria: "Proteine", cho: 0, kcal: 144, proteine: 23, grassi: 6, porzione: 150, unita: "g" },
+            { id: 307, nome: "Anguilla", categoria: "Proteine", cho: 0, kcal: 184, proteine: 11, grassi: 15, porzione: 150, unita: "g" },
+            { id: 308, nome: "Rombo", categoria: "Proteine", cho: 0, kcal: 81, proteine: 16, grassi: 2, porzione: 150, unita: "g" },
+            { id: 309, nome: "Halibut", categoria: "Proteine", cho: 0, kcal: 91, proteine: 19, grassi: 1.3, porzione: 150, unita: "g" },
+            { id: 310, nome: "Pagello", categoria: "Proteine", cho: 0, kcal: 100, proteine: 19, grassi: 2.5, porzione: 150, unita: "g" },
+            { id: 311, nome: "Scorfano", categoria: "Proteine", cho: 0, kcal: 92, proteine: 19, grassi: 1.3, porzione: 150, unita: "g" },
+            { id: 312, nome: "Cernia", categoria: "Proteine", cho: 0, kcal: 92, proteine: 19, grassi: 1.3, porzione: 150, unita: "g" },
+            { id: 313, nome: "Nasello", categoria: "Proteine", cho: 0, kcal: 71, proteine: 17, grassi: 0.3, porzione: 150, unita: "g" },
+            { id: 314, nome: "Aragosta", categoria: "Proteine", cho: 0, kcal: 89, proteine: 19, grassi: 0.9, porzione: 150, unita: "g" },
+            { id: 315, nome: "Scampi", categoria: "Proteine", cho: 0, kcal: 106, proteine: 24, grassi: 0.5, porzione: 100, unita: "g" },
+            { id: 316, nome: "Granchio", categoria: "Proteine", cho: 0, kcal: 87, proteine: 18, grassi: 1.1, porzione: 100, unita: "g" },
+            { id: 317, nome: "Capesante", categoria: "Proteine", cho: 3.2, kcal: 88, proteine: 16, grassi: 0.8, porzione: 100, unita: "g" },
+            { id: 318, nome: "Rana pescatrice", categoria: "Proteine", cho: 0, kcal: 76, proteine: 14, grassi: 1.5, porzione: 150, unita: "g" },
+            { id: 319, nome: "Quaglia", categoria: "Proteine", cho: 0, kcal: 227, proteine: 25, grassi: 14, porzione: 150, unita: "g" },
+            { id: 320, nome: "Faraona", categoria: "Proteine", cho: 0, kcal: 110, proteine: 24, grassi: 2.5, porzione: 150, unita: "g" },
+            { id: 321, nome: "Anatra", categoria: "Proteine", cho: 0, kcal: 337, proteine: 19, grassi: 28, porzione: 150, unita: "g" },
+            { id: 322, nome: "Cinghiale", categoria: "Proteine", cho: 0, kcal: 160, proteine: 21, grassi: 8, porzione: 150, unita: "g" },
+            { id: 323, nome: "Cavallo", categoria: "Proteine", cho: 0, kcal: 133, proteine: 21, grassi: 5, porzione: 150, unita: "g" },
+            { id: 324, nome: "Capriolo", categoria: "Proteine", cho: 0, kcal: 120, proteine: 21, grassi: 4, porzione: 150, unita: "g" },
+            { id: 325, nome: "Trippa", categoria: "Proteine", cho: 0, kcal: 85, proteine: 15, grassi: 3, porzione: 150, unita: "g" },
+            
+            { id: 326, nome: "Pasta aglio olio peperoncino", categoria: "Primi", cho: 48, kcal: 310, proteine: 9, grassi: 8, porzione: 250, unita: "g" },
+            { id: 327, nome: "Pasta cacio e pepe", categoria: "Primi", cho: 45, kcal: 420, proteine: 16, grassi: 19, porzione: 250, unita: "g" },
+            { id: 328, nome: "Pasta all'amatriciana", categoria: "Primi", cho: 46, kcal: 385, proteine: 14, grassi: 15, porzione: 250, unita: "g" },
+            { id: 329, nome: "Pasta alla gricia", categoria: "Primi", cho: 45, kcal: 405, proteine: 17, grassi: 18, porzione: 250, unita: "g" },
+            { id: 330, nome: "Pasta alle vongole", categoria: "Primi", cho: 47, kcal: 325, proteine: 14, grassi: 8, porzione: 250, unita: "g" },
+            { id: 331, nome: "Pasta allo scoglio", categoria: "Primi", cho: 48, kcal: 355, proteine: 18, grassi: 10, porzione: 250, unita: "g" },
+            { id: 332, nome: "Risotto alla pescatora", categoria: "Primi", cho: 30, kcal: 245, proteine: 12, grassi: 8, porzione: 250, unita: "g" },
+            { id: 333, nome: "Risotto ai porcini", categoria: "Primi", cho: 29, kcal: 205, proteine: 5, grassi: 7, porzione: 250, unita: "g" },
+            { id: 334, nome: "Minestrone con pasta", categoria: "Primi", cho: 22, kcal: 125, proteine: 5, grassi: 3, porzione: 300, unita: "g" },
+            { id: 335, nome: "Ribollita toscana", categoria: "Primi", cho: 25, kcal: 165, proteine: 7, grassi: 5, porzione: 300, unita: "g" },
+            { id: 336, nome: "Pasta e ceci", categoria: "Primi", cho: 38, kcal: 285, proteine: 12, grassi: 6, porzione: 250, unita: "g" },
+            { id: 337, nome: "Orzotto ai funghi", categoria: "Primi", cho: 27, kcal: 185, proteine: 5, grassi: 6, porzione: 250, unita: "g" },
+            { id: 338, nome: "Fregola sarda", categoria: "Primi", cho: 35, kcal: 220, proteine: 8, grassi: 4, porzione: 200, unita: "g" },
+            { id: 339, nome: "Maltagliati e fagioli", categoria: "Primi", cho: 32, kcal: 235, proteine: 10, grassi: 5, porzione: 250, unita: "g" },
+            { id: 340, nome: "Trofie al pesto", categoria: "Primi", cho: 47, kcal: 395, proteine: 11, grassi: 16, porzione: 250, unita: "g" },
+            
+            { id: 341, nome: "Senape di Digione", categoria: "Condimenti", cho: 6, kcal: 66, proteine: 4, grassi: 3.3, porzione: 15, unita: "g" },
+            { id: 342, nome: "Wasabi", categoria: "Condimenti", cho: 23, kcal: 109, proteine: 4.8, grassi: 0.6, porzione: 10, unita: "g" },
+            { id: 343, nome: "Tabasco", categoria: "Condimenti", cho: 0.8, kcal: 12, proteine: 0.9, grassi: 0.8, porzione: 5, unita: "ml" },
+            { id: 344, nome: "Salsa Worcester", categoria: "Condimenti", cho: 19, kcal: 78, proteine: 0, grassi: 0, porzione: 15, unita: "ml" },
+            { id: 345, nome: "Salsa tzatziki", categoria: "Condimenti", cho: 4, kcal: 83, proteine: 2, grassi: 7, porzione: 50, unita: "g" },
+            { id: 346, nome: "Guacamole", categoria: "Condimenti", cho: 9, kcal: 160, proteine: 2, grassi: 15, porzione: 50, unita: "g" },
+            { id: 347, nome: "Salsa BBQ", categoria: "Condimenti", cho: 28, kcal: 120, proteine: 0.5, grassi: 0.3, porzione: 30, unita: "g" },
+            { id: 348, nome: "Tahini", categoria: "Condimenti", cho: 21, kcal: 595, proteine: 17, grassi: 54, porzione: 30, unita: "g" },
+            { id: 349, nome: "Salsa di pomodoro basilico", categoria: "Condimenti", cho: 7, kcal: 42, proteine: 1.5, grassi: 1.8, porzione: 100, unita: "g" },
+            { id: 350, nome: "Glassa balsamica", categoria: "Condimenti", cho: 55, kcal: 220, proteine: 0.3, grassi: 0, porzione: 20, unita: "ml" },
+        ];
+
+        const RICETTE_DB = [
+            {
+                id: 1,
+                nome: "Pasta al Pomodoro e Basilico",
+                ingredienti: [{ alimentoId: 5, quantita: 80 }, { alimentoId: 25, quantita: 150 }, { alimentoId: 61, quantita: 10 }],
+                istruzioni: "Cuocere la pasta al dente. Saltare i pomodori in padella con olio e basilico. Condire la pasta.",
+                tempoPrepMin: 20,
+                difficolta: "facile"
+            },
+            {
+                id: 2,
+                nome: "Risotto alla Milanese",
+                ingredienti: [{ alimentoId: 6, quantita: 80 }, { alimentoId: 43, quantita: 30 }, { alimentoId: 61, quantita: 10 }],
+                istruzioni: "Tostare il riso, aggiungere brodo e zafferano. Mantecare con parmigiano.",
+                tempoPrepMin: 30,
+                difficolta: "media"
+            },
+            {
+                id: 3,
+                nome: "Insalata Caprese",
+                ingredienti: [{ alimentoId: 42, quantita: 125 }, { alimentoId: 25, quantita: 150 }, { alimentoId: 61, quantita: 10 }],
+                istruzioni: "Affettare mozzarella e pomodori, condire con olio e basilico fresco.",
+                tempoPrepMin: 10,
+                difficolta: "facile"
+            },
+            {
+                id: 4,
+                nome: "Pasta Carbonara",
+                ingredienti: [{ alimentoId: 5, quantita: 80 }, { alimentoId: 60, quantita: 50 }, { alimentoId: 43, quantita: 30 }],
+                istruzioni: "Cuocere pasta. Mescolare uova e pecorino. Unire alla pasta con guanciale croccante.",
+                tempoPrepMin: 25,
+                difficolta: "media"
+            },
+            {
+                id: 5,
+                nome: "Bruschetta al Pomodoro",
+                ingredienti: [{ alimentoId: 1, quantita: 50 }, { alimentoId: 25, quantita: 100 }, { alimentoId: 61, quantita: 10 }],
+                istruzioni: "Tostare il pane, strofinare aglio. Aggiungere pomodori a cubetti, olio e basilico.",
+                tempoPrepMin: 10,
+                difficolta: "facile"
+            },
+            {
+                id: 6,
+                nome: "Parmigiana di Melanzane",
+                ingredienti: [{ alimentoId: 30, quantita: 300 }, { alimentoId: 42, quantita: 150 }, { alimentoId: 25, quantita: 200 }, { alimentoId: 43, quantita: 30 }],
+                istruzioni: "Friggere melanzane, stratificare con sugo e formaggi. Infornare 30 min a 180°C.",
+                tempoPrepMin: 60,
+                difficolta: "media"
+            },
+            {
+                id: 7,
+                nome: "Pasta e Fagioli",
+                ingredienti: [{ alimentoId: 5, quantita: 60 }, { alimentoId: 33, quantita: 150 }, { alimentoId: 25, quantita: 100 }],
+                istruzioni: "Cuocere fagioli con pomodoro. Aggiungere pasta corta. Servire con olio a crudo.",
+                tempoPrepMin: 40,
+                difficolta: "facile"
+            },
+            {
+                id: 8,
+                nome: "Minestrone Mediterraneo",
+                ingredienti: [{ alimentoId: 28, quantita: 80 }, { alimentoId: 29, quantita: 100 }, { alimentoId: 26, quantita: 100 }, { alimentoId: 33, quantita: 80 }],
+                istruzioni: "Cuocere tutte le verdure in brodo. Aggiungere legumi. Servire con parmigiano.",
+                tempoPrepMin: 45,
+                difficolta: "facile"
+            },
+            {
+                id: 9,
+                nome: "Insalata di Riso",
+                ingredienti: [{ alimentoId: 6, quantita: 80 }, { alimentoId: 25, quantita: 100 }, { alimentoId: 57, quantita: 80 }, { alimentoId: 31, quantita: 100 }],
+                istruzioni: "Cuocere il riso e lasciare raffreddare. Aggiungere verdure crude a cubetti e tonno. Condire con olio e limone.",
+                tempoPrepMin: 30,
+                difficolta: "facile"
+            },
+            {
+                id: 10,
+                nome: "Spaghetti Aglio e Olio",
+                ingredienti: [{ alimentoId: 5, quantita: 80 }, { alimentoId: 61, quantita: 15 }],
+                istruzioni: "Cuocere gli spaghetti. Rosolare aglio in olio, unire peperoncino. Saltare la pasta.",
+                tempoPrepMin: 15,
+                difficolta: "facile"
+            },
+            {
+                id: 11,
+                nome: "Pasta al Pesto",
+                ingredienti: [{ alimentoId: 5, quantita: 80 }, { alimentoId: 62, quantita: 30 }, { alimentoId: 26, quantita: 150 }],
+                istruzioni: "Cuocere pasta e patate a cubetti insieme. Scolare e condire con pesto genovese.",
+                tempoPrepMin: 25,
+                difficolta: "facile"
+            },
+            {
+                id: 12,
+                nome: "Risotto ai Funghi",
+                ingredienti: [{ alimentoId: 6, quantita: 80 }, { alimentoId: 43, quantita: 30 }, { alimentoId: 61, quantita: 10 }],
+                istruzioni: "Rosolare funghi. Tostare il riso, aggiungere brodo gradualmente. Mantecare con parmigiano.",
+                tempoPrepMin: 35,
+                difficolta: "media"
+            },
+            {
+                id: 13,
+                nome: "Pasta alla Norma",
+                ingredienti: [{ alimentoId: 5, quantita: 80 }, { alimentoId: 30, quantita: 200 }, { alimentoId: 25, quantita: 150 }, { alimentoId: 44, quantita: 50 }],
+                istruzioni: "Friggere melanzane. Preparare sugo al pomodoro. Unire alla pasta e guarnire con ricotta salata.",
+                tempoPrepMin: 40,
+                difficolta: "media"
+            },
+            {
+                id: 14,
+                nome: "Vellutata di Zucca",
+                ingredienti: [{ alimentoId: 124, quantita: 300 }, { alimentoId: 26, quantita: 100 }, { alimentoId: 61, quantita: 10 }],
+                istruzioni: "Cuocere zucca e patate in brodo. Frullare fino a ottenere una crema vellutata. Servire con crostini.",
+                tempoPrepMin: 35,
+                difficolta: "facile"
+            },
+            {
+                id: 15,
+                nome: "Caponata Siciliana",
+                ingredienti: [{ alimentoId: 30, quantita: 300 }, { alimentoId: 25, quantita: 150 }, { alimentoId: 31, quantita: 100 }, { alimentoId: 28, quantita: 50 }],
+                istruzioni: "Friggere melanzane. Cuocere verdure con pomodoro, olive e capperi. Aggiungere le melanzane.",
+                tempoPrepMin: 50,
+                difficolta: "media"
+            },
+            {
+                id: 16,
+                nome: "Zuppa di Lenticchie",
+                ingredienti: [{ alimentoId: 35, quantita: 150 }, { alimentoId: 28, quantita: 80 }, { alimentoId: 25, quantita: 100 }, { alimentoId: 61, quantita: 10 }],
+                istruzioni: "Rosolare carote e sedano. Aggiungere lenticchie e brodo. Cuocere 30 min con pomodoro.",
+                tempoPrepMin: 45,
+                difficolta: "facile"
+            },
+            {
+                id: 17,
+                nome: "Pasta alla Puttanesca",
+                ingredienti: [{ alimentoId: 5, quantita: 80 }, { alimentoId: 25, quantita: 150 }, { alimentoId: 91, quantita: 30 }, { alimentoId: 93, quantita: 15 }],
+                istruzioni: "Preparare sugo con pomodoro, olive, capperi e acciughe. Condire la pasta.",
+                tempoPrepMin: 20,
+                difficolta: "facile"
+            },
+            {
+                id: 18,
+                nome: "Frittata di Verdure",
+                ingredienti: [{ alimentoId: 60, quantita: 150 }, { alimentoId: 29, quantita: 150 }, { alimentoId: 31, quantita: 100 }, { alimentoId: 61, quantita: 10 }],
+                istruzioni: "Cuocere verdure in padella. Aggiungere uova sbattute. Cuocere da entrambi i lati.",
+                tempoPrepMin: 25,
+                difficolta: "facile"
+            },
+            {
+                id: 19,
+                nome: "Insalata di Farro",
+                ingredienti: [{ alimentoId: 95, quantita: 80 }, { alimentoId: 25, quantita: 100 }, { alimentoId: 119, quantita: 100 }, { alimentoId: 42, quantita: 80 }],
+                istruzioni: "Cuocere il farro. Unire verdure crude a cubetti e mozzarella. Condire con olio e aceto.",
+                tempoPrepMin: 30,
+                difficolta: "facile"
+            },
+            {
+                id: 20,
+                nome: "Salmone al Forno con Patate",
+                ingredienti: [{ alimentoId: 58, quantita: 150 }, { alimentoId: 26, quantita: 200 }, { alimentoId: 61, quantita: 15 }],
+                istruzioni: "Disporre salmone e patate a fette su teglia. Condire con olio, limone e rosmarino. Infornare a 180°C per 25 min.",
+                tempoPrepMin: 35,
+                difficolta: "facile"
+            },
+        ];
+
+        const TAG_COLORS = [
+            { id: 1, nome: "Colazione", colore: "#F59E0B", bg: "#FEF3C7" },
+            { id: 2, nome: "Pranzo", colore: "#F97316", bg: "#FFEDD5" },
+            { id: 3, nome: "Cena", colore: "#8B5CF6", bg: "#EDE9FE" },
+            { id: 4, nome: "Spuntino", colore: "#10B981", bg: "#D1FAE5" },
+            { id: 5, nome: "Ipoglicemia", colore: "#EF4444", bg: "#FEE2E2" },
+            { id: 6, nome: "Pre-sport", colore: "#3B82F6", bg: "#DBEAFE" },
+            { id: 7, nome: "Post-sport", colore: "#06B6D4", bg: "#CFFAFE" },
+            { id: 8, nome: "Fuori casa", colore: "#EC4899", bg: "#FCE7F3" },
+            { id: 9, nome: "Casa", colore: "#14B8A6", bg: "#CCFBF1" },
+            { id: 10, nome: "Ristorante", colore: "#F59E0B", bg: "#FEF3C7" },
+            { id: 11, nome: "Festa", colore: "#A855F7", bg: "#F3E8FF" },
+            { id: 12, nome: "Vacanza", colore: "#F43F5E", bg: "#FFE4E6" },
+        ];
+
+        // ========== STATO GLOBALE ==========
+        let pasto = [];
+        let alimentiRecenti = [];
+        let pastiPreferiti = [];
+        let storico = [];
+        let selectedTags = [];
+        let currentView = 'calcolo';
+        let categoriaFiltro = 'Tutti';
+
+        // ========== INIZIALIZZAZIONE ==========
+        window.onload = function() {
+            caricaDati();
+            inizializzaOrarioPasto();
+            renderAlimenti();
+            renderFiltriCategorie();
+            renderTags();
+            aggiornaUI();
+        };
+
+        function caricaDati() {
+            const saved = localStorage.getItem('choCalcolatore');
+            if (saved) {
+                const data = JSON.parse(saved);
+                alimentiRecenti = data.alimentiRecenti || [];
+                pastiPreferiti = data.pastiPreferiti || [];
+                storico = data.storico || [];
+                document.getElementById('rapporto-insulina').value = data.rapportoInsulina || 10;
+            }
+        }
+
+        function salvaDati() {
+            const data = {
+                alimentiRecenti,
+                pastiPreferiti,
+                storico,
+                rapportoInsulina: parseFloat(document.getElementById('rapporto-insulina').value)
+            };
+            localStorage.setItem('choCalcolatore', JSON.stringify(data));
+        }
+
+        function inizializzaOrarioPasto() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('orario-pasto').value = now.toISOString().slice(0, 16);
+        }
+
+        // ========== GESTIONE PASTO ==========
+        function aggiungiAlimento(id) {
+            const alimento = ALIMENTI_DB.find(a => a.id === id);
+            pasto.push({
+                alimentoId: id,
+                quantita: alimento.porzione
+            });
+            
+            // Aggiorna recenti
+            alimentiRecenti = [id, ...alimentiRecenti.filter(aid => aid !== id)].slice(0, 6);
+            
+            aggiornaUI();
+            salvaDati();
+        }
+
+        function rimuoviAlimento(index) {
+            pasto.splice(index, 1);
+            aggiornaUI();
+        }
+
+        function modificaQuantita(index, valore) {
+            pasto[index].quantita = parseFloat(valore);
+            ricalcolaTotali();
+        }
+
+        function ricalcolaTotali() {
+            if (pasto.length === 0) {
+                document.getElementById('totali-section').classList.add('hidden');
+                return;
+            }
+
+            document.getElementById('totali-section').classList.remove('hidden');
+
+            const molt = parseFloat(document.getElementById('moltiplicatore').value) || 1;
+            let totali = { cho: 0, kcal: 0, proteine: 0, grassi: 0 };
+
+            pasto.forEach(item => {
+                const alimento = ALIMENTI_DB.find(a => a.id === item.alimentoId);
+                const m = item.quantita / alimento.porzione;
+                totali.cho += alimento.cho * m * molt;
+                totali.kcal += alimento.kcal * m * molt;
+                totali.proteine += alimento.proteine * m * molt;
+                totali.grassi += alimento.grassi * m * molt;
+            });
+
+            document.getElementById('totale-cho').textContent = totali.cho.toFixed(1) + 'g';
+            document.getElementById('totale-kcal').textContent = totali.kcal.toFixed(0);
+            document.getElementById('totale-proteine').textContent = totali.proteine.toFixed(1) + 'g';
+            document.getElementById('totale-grassi').textContent = totali.grassi.toFixed(1) + 'g';
+
+            const rapporto = parseFloat(document.getElementById('rapporto-insulina').value) || 10;
+            const insulina = (totali.cho / rapporto).toFixed(1);
+            document.getElementById('insulina-value').textContent = insulina + ' U';
+        }
+
+        function renderListaPasto() {
+            const container = document.getElementById('lista-pasto');
+            
+            if (pasto.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Nessun alimento aggiunto</h3>
+                        <p>Seleziona alimenti qui sotto per iniziare</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = pasto.map((item, index) => {
+                const alimento = ALIMENTI_DB.find(a => a.id === item.alimentoId);
+                const molt = item.quantita / alimento.porzione;
+                const moltiplicatore = parseFloat(document.getElementById('moltiplicatore').value) || 1;
+                
+                return `
+                    <div class="pasto-item">
+                        <div class="pasto-item-info">
+                            <h4>${alimento.nome}</h4>
+                            <p style="font-size: 14px; color: #666;">${alimento.categoria}</p>
+                        </div>
+                        <div class="quantity">
+                            <input type="number" value="${item.quantita}" step="0.1" 
+                                onchange="modificaQuantita(${index}, this.value)">
+                            <span style="color: #666;">${alimento.unita}</span>
+                        </div>
+                        <div style="text-align: right; min-width: 120px;">
+                            <p style="font-weight: bold; color: #7c3aed;">
+                                ${(alimento.cho * molt * moltiplicatore).toFixed(1)}g CHO
+                            </p>
+                            <p style="font-size: 14px; color: #666;">
+                                ${(alimento.kcal * molt * moltiplicatore).toFixed(0)} kcal
+                            </p>
+                        </div>
+                        <button class="btn-danger" onclick="rimuoviAlimento(${index})">🗑️</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function salvaPasto() {
+            if (pasto.length === 0) {
+                alert('Aggiungi almeno un alimento!');
+                return;
+            }
+
+            const molt = parseFloat(document.getElementById('moltiplicatore').value) || 1;
+            let totali = { cho: 0, kcal: 0, proteine: 0, grassi: 0 };
+
+            pasto.forEach(item => {
+                const alimento = ALIMENTI_DB.find(a => a.id === item.alimentoId);
+                const m = item.quantita / alimento.porzione;
+                totali.cho += alimento.cho * m * molt;
+                totali.kcal += alimento.kcal * m * molt;
+                totali.proteine += alimento.proteine * m * molt;
+                totali.grassi += alimento.grassi * m * molt;
+            });
+
+            const rapporto = parseFloat(document.getElementById('rapporto-insulina').value) || 10;
+            const insulina = parseFloat((totali.cho / rapporto).toFixed(1));
+
+            const nuovoPasto = {
+                id: Date.now(),
+                data: document.getElementById('orario-pasto').value,
+                alimenti: JSON.parse(JSON.stringify(pasto)),
+                totali: totali,
+                insulina: insulina,
+                note: document.getElementById('note-pasto').value,
+                tags: [...selectedTags],
+                moltiplicatore: molt
+            };
+
+            storico.unshift(nuovoPasto);
+            
+            // Reset
+            pasto = [];
+            selectedTags = [];
+            document.getElementById('note-pasto').value = '';
+            document.getElementById('moltiplicatore').value = 1;
+            inizializzaOrarioPasto();
+            
+            aggiornaUI();
+            salvaDati();
+            
+            alert('✅ Pasto salvato con successo!');
+        }
+
+        function duplicaUltimoPasto() {
+            if (storico.length === 0) {
+                alert('Nessun pasto da duplicare!');
+                return;
+            }
+            
+            const ultimo = storico[0];
+            pasto = JSON.parse(JSON.stringify(ultimo.alimenti));
+            document.getElementById('note-pasto').value = ultimo.note;
+            document.getElementById('moltiplicatore').value = ultimo.moltiplicatore || 1;
+            selectedTags = [...ultimo.tags];
+            
+            aggiornaUI();
+        }
+
+        function salvaPastoPreferito() {
+            if (pasto.length === 0) {
+                alert('Aggiungi almeno un alimento!');
+                return;
+            }
+            
+            const nome = prompt('Nome del pasto preferito:');
+            if (!nome) return;
+            
+            const preferito = {
+                id: Date.now(),
+                nome: nome,
+                alimenti: JSON.parse(JSON.stringify(pasto)),
+                tags: [...selectedTags]
+            };
+            
+            pastiPreferiti.push(preferito);
+            aggiornaUI();
+            salvaDati();
+            alert('⭐ Pasto preferito salvato!');
+        }
+
+        function caricaPastoPreferito(id) {
+            const preferito = pastiPreferiti.find(p => p.id === id);
+            if (!preferito) return;
+            
+            pasto = JSON.parse(JSON.stringify(preferito.alimenti));
+            selectedTags = [...preferito.tags];
+            aggiornaUI();
+        }
+
+        function eliminaPastoPreferito(id) {
+            if (!confirm('Eliminare questo pasto preferito?')) return;
+            pastiPreferiti = pastiPreferiti.filter(p => p.id !== id);
+            aggiornaUI();
+            salvaDati();
+        }
+
+        // ========== TAGS ==========
+        function toggleTag(tagId) {
+            const index = selectedTags.indexOf(tagId);
+            if (index > -1) {
+                selectedTags.splice(index, 1);
+            } else {
+                selectedTags.push(tagId);
+            }
+            renderTags();
+        }
+
+        function renderTags() {
+            const container = document.getElementById('tags-container');
+            container.innerHTML = TAG_COLORS.map(tag => {
+                const isSelected = selectedTags.includes(tag.id);
+                return `
+                    <span class="tag" 
+                        style="background-color: ${isSelected ? tag.colore : tag.bg}; 
+                               color: ${isSelected ? 'white' : tag.colore};
+                               border-color: ${tag.colore};"
+                        onclick="toggleTag(${tag.id})">
+                        ${tag.nome}
+                    </span>
+                `;
+            }).join('');
+        }
+
+        // ========== ALIMENTI ==========
+        function renderAlimenti() {
+            const container = document.getElementById('alimenti-grid');
+            const searchTerm = document.getElementById('search-alimenti').value.toLowerCase();
+            
+            const filtrati = ALIMENTI_DB.filter(alimento => {
+                const matchCategoria = categoriaFiltro === 'Tutti' || alimento.categoria === categoriaFiltro;
+                const matchSearch = alimento.nome.toLowerCase().includes(searchTerm);
+                return matchCategoria && matchSearch;
+            });
+
+            container.innerHTML = filtrati.map(alimento => `
+                <div class="food-item" onclick="aggiungiAlimento(${alimento.id})">
+                    <h4>${alimento.nome}</h4>
+                    <span class="category">${alimento.categoria}</span>
+                    <div class="nutrients">
+                        <p><strong>CHO:</strong> ${alimento.cho}g</p>
+                        <p><strong>Kcal:</strong> ${alimento.kcal}</p>
+                        <p><strong>Prot:</strong> ${alimento.proteine}g</p>
+                        <p><strong>Grassi:</strong> ${alimento.grassi}g</p>
+                    </div>
+                    <p style="font-size: 12px; color: #999; margin-top: 8px;">
+                        Per ${alimento.porzione}${alimento.unita}
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        function filtraAlimenti() {
+            renderAlimenti();
+        }
+
+        function renderFiltriCategorie() {
+            const categorie = ['Tutti', ...new Set(ALIMENTI_DB.map(a => a.categoria))];
+            const container = document.getElementById('filtri-categorie');
+            
+            container.innerHTML = categorie.map(cat => `
+                <button class="filter-btn ${cat === categoriaFiltro ? 'active' : ''}" 
+                    onclick="impostaFiltroCategoria('${cat}')">
+                    ${cat}
+                </button>
+            `).join('');
+        }
+
+        function impostaFiltroCategoria(cat) {
+            categoriaFiltro = cat;
+            renderFiltriCategorie();
+            renderAlimenti();
+        }
+
+        function renderRecenti() {
+            const container = document.getElementById('recenti-container');
+            if (alimentiRecenti.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+            
+            container.classList.remove('hidden');
+            const grid = document.getElementById('recenti-grid');
+            
+            grid.innerHTML = alimentiRecenti.map(id => {
+                const alimento = ALIMENTI_DB.find(a => a.id === id);
+                return `
+                    <div class="food-item" onclick="aggiungiAlimento(${id})">
+                        <h4>${alimento.nome}</h4>
+                        <p style="font-size: 14px; color: #666;">
+                            ${alimento.cho}g CHO / ${alimento.porzione}${alimento.unita}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPreferiti() {
+            const container = document.getElementById('preferiti-container');
+            if (pastiPreferiti.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+            
+            container.classList.remove('hidden');
+            const list = document.getElementById('preferiti-list');
+            
+            list.innerHTML = pastiPreferiti.map(pref => `
+                <div class="preferito-item">
+                    <div>
+                        <h4 style="font-weight: bold;">${pref.nome}</h4>
+                        <p style="font-size: 14px; color: #666;">${pref.alimenti.length} alimenti</p>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn-primary" style="padding: 8px 16px;" onclick="caricaPastoPreferito(${pref.id})">
+                            Carica
+                        </button>
+                        <button class="btn-danger" onclick="eliminaPastoPreferito(${pref.id})">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ========== RICETTE ==========
+        function renderRicette() {
+            const container = document.getElementById('ricette-container');
+            
+            container.innerHTML = RICETTE_DB.map(ricetta => {
+                let totali = { cho: 0, kcal: 0 };
+                ricetta.ingredienti.forEach(ing => {
+                    const alimento = ALIMENTI_DB.find(a => a.id === ing.alimentoId);
+                    const m = ing.quantita / alimento.porzione;
+                    totali.cho += alimento.cho * m;
+                    totali.kcal += alimento.kcal * m;
+                });
+
+                return `
+                    <div class="ricetta-card">
+                        <div class="ricetta-header">
+                            <div>
+                                <h3>${ricetta.nome}</h3>
+                                <div class="ricetta-info">
+                                    <span>⏱️ ${ricetta.tempoPrepMin} min</span>
+                                    <span>📊 ${ricetta.difficolta}</span>
+                                </div>
+                            </div>
+                            <button class="btn-primary" onclick="caricaRicetta(${ricetta.id})">
+                                Usa Ricetta
+                            </button>
+                        </div>
+                        
+                        <div class="totali-grid" style="grid-template-columns: 1fr 1fr; margin: 16px 0;">
+                            <div style="background: #ede9fe; padding: 12px; border-radius: 8px;">
+                                <p style="font-size: 14px; color: #666;">CHO Totali</p>
+                                <p style="font-size: 24px; font-weight: bold; color: #7c3aed;">
+                                    ${totali.cho.toFixed(1)}g
+                                </p>
+                            </div>
+                            <div style="background: #ffedd5; padding: 12px; border-radius: 8px;">
+                                <p style="font-size: 14px; color: #666;">Calorie</p>
+                                <p style="font-size: 24px; font-weight: bold; color: #f97316;">
+                                    ${totali.kcal.toFixed(0)}
+                                </p>
+                            </div>
+                        </div>
+
+                        <details>
+                            <summary>📋 Ingredienti e Preparazione</summary>
+                            <div style="margin-top: 12px;">
+                                <p style="font-weight: 600;">Ingredienti:</p>
+                                <ul class="ingredienti-list">
+                                    ${ricetta.ingredienti.map(ing => {
+                                        const alimento = ALIMENTI_DB.find(a => a.id === ing.alimentoId);
+                                        return `<li>${alimento.nome} - ${ing.quantita}${alimento.unita}</li>`;
+                                    }).join('')}
+                                </ul>
+                                <p style="font-weight: 600; margin-top: 12px;">Preparazione:</p>
+                                <p style="color: #666;">${ricetta.istruzioni}</p>
+                            </div>
+                        </details>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function caricaRicetta(id) {
+            const ricetta = RICETTE_DB.find(r => r.id === id);
+            if (!ricetta) return;
+            
+            pasto = ricetta.ingredienti.map(ing => ({
+                alimentoId: ing.alimentoId,
+                quantita: ing.quantita
+            }));
+            
+            cambiaView('calcolo');
+            aggiornaUI();
+        }
+
+        // ========== STORICO ==========
+        function renderStorico() {
+            document.getElementById('storico-title').textContent = `📜 Storico Pasti (${storico.length})`;
+            const container = document.getElementById('storico-container');
+            
+            if (storico.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Nessun pasto salvato</h3>
+                        <p>Inizia a salvare i tuoi pasti per vederli qui</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = storico.map(p => {
+                const data = new Date(p.data);
+                return `
+                    <div class="storico-item">
+                        <div class="storico-header">
+                            <div>
+                                <div class="storico-date">
+                                    ${data.toLocaleDateString('it-IT')} - 
+                                    ${data.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})}
+                                </div>
+                                ${p.note ? `<p style="color: #666; margin-top: 4px;">📝 ${p.note}</p>` : ''}
+                                <div class="storico-tags">
+                                    ${p.tags.map(tagId => {
+                                        const tag = TAG_COLORS.find(t => t.id === tagId);
+                                        return `<span class="tag" style="background: ${tag.bg}; color: ${tag.colore}; border-color: ${tag.colore};">${tag.nome}</span>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                            <button class="btn-secondary" style="padding: 8px 16px;" 
+                                onclick="ricaricaPasto(${p.id})">
+                                Ricarica
+                            </button>
+                        </div>
+
+                        <div class="totali-grid" style="grid-template-columns: repeat(5, 1fr); margin: 16px 0;">
+                            <div style="background: #ede9fe; padding: 12px; border-radius: 6px;">
+                                <p style="font-size: 12px; color: #666;">CHO</p>
+                                <p style="font-weight: bold; color: #7c3aed;">${p.totali.cho.toFixed(1)}g</p>
+                            </div>
+                            <div style="background: #ffedd5; padding: 12px; border-radius: 6px;">
+                                <p style="font-size: 12px; color: #666;">Kcal</p>
+                                <p style="font-weight: bold; color: #f97316;">${p.totali.kcal.toFixed(0)}</p>
+                            </div>
+                            <div style="background: #dbeafe; padding: 12px; border-radius: 6px;">
+                                <p style="font-size: 12px; color: #666;">Prot</p>
+                                <p style="font-weight: bold; color: #3b82f6;">${p.totali.proteine.toFixed(1)}g</p>
+                            </div>
+                            <div style="background: #fef3c7; padding: 12px; border-radius: 6px;">
+                                <p style="font-size: 12px; color: #666;">Grassi</p>
+                                <p style="font-weight: bold; color: #eab308;">${p.totali.grassi.toFixed(1)}g</p>
+                            </div>
+                            <div style="background: #d1fae5; padding: 12px; border-radius: 6px;">
+                                <p style="font-size: 12px; color: #666;">Insulina</p>
+                                <p style="font-weight: bold; color: #10b981;">${p.insulina}U</p>
+                            </div>
+                        </div>
+
+                        <details>
+                            <summary style="font-size: 14px; color: #666;">Vedi dettagli alimenti</summary>
+                            <ul style="margin-top: 12px; padding-left: 20px;">
+                                ${p.alimenti.map(item => {
+                                    const alimento = ALIMENTI_DB.find(a => a.id === item.alimentoId);
+                                    return `<li style="margin: 6px 0;">• ${alimento.nome} - ${item.quantita}${alimento.unita}</li>`;
+                                }).join('')}
+                            </ul>
+                        </details>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function ricaricaPasto(id) {
+            const pastoStorico = storico.find(p => p.id === id);
+            if (!pastoStorico) return;
+            
+            pasto = JSON.parse(JSON.stringify(pastoStorico.alimenti));
+            selectedTags = [...pastoStorico.tags];
+            document.getElementById('note-pasto').value = pastoStorico.note;
+            document.getElementById('moltiplicatore').value = pastoStorico.moltiplicatore || 1;
+            
+            cambiaView('calcolo');
+            aggiornaUI();
+        }
+
+        function exportCSV() {
+            if (storico.length === 0) {
+                alert('Nessun dato da esportare!');
+                return;
+            }
+
+            const header = 'Data,Ora,CHO,Kcal,Proteine,Grassi,Insulina,Note,Tags\n';
+            const rows = storico.map(p => {
+                const data = new Date(p.data);
+                const tags = p.tags.map(tid => TAG_COLORS.find(t => t.id === tid)?.nome).join(';');
+                return `${data.toLocaleDateString()},${data.toLocaleTimeString()},${p.totali.cho.toFixed(1)},${p.totali.kcal.toFixed(0)},${p.totali.proteine.toFixed(1)},${p.totali.grassi.toFixed(1)},${p.insulina},${p.note},${tags}`;
+            }).join('\n');
+            
+            const csv = header + rows;
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `storico_cho_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+        }
+
+        // ========== STATISTICHE ==========
+        function renderStats() {
+            const container = document.getElementById('stats-container');
+            
+            if (storico.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Nessun dato disponibile</h3>
+                        <p>Inizia a salvare i tuoi pasti per vedere le statistiche</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Calcola statistiche
+            const ultimi7Giorni = storico.filter(p => {
+                const diff = Date.now() - new Date(p.data).getTime();
+                return diff < 7 * 24 * 60 * 60 * 1000;
+            });
+
+            const mediaCHO = ultimi7Giorni.length > 0 
+                ? (ultimi7Giorni.reduce((sum, p) => sum + p.totali.cho, 0) / ultimi7Giorni.length).toFixed(1)
+                : 0;
+            const mediaKcal = ultimi7Giorni.length > 0
+                ? (ultimi7Giorni.reduce((sum, p) => sum + p.totali.kcal, 0) / ultimi7Giorni.length).toFixed(0)
+                : 0;
+            const mediaInsulina = ultimi7Giorni.length > 0
+                ? (ultimi7Giorni.reduce((sum, p) => sum + p.insulina, 0) / ultimi7Giorni.length).toFixed(1)
+                : 0;
+
+            container.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card purple">
+                        <div class="stat-label">Pasti Totali</div>
+                        <div class="stat-value">${storico.length}</div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-label">Ultimi 7 Giorni</div>
+                        <div class="stat-value">${ultimi7Giorni.length}</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-label">Media CHO/Pasto</div>
+                        <div class="stat-value">${mediaCHO}g</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-label">Media Kcal/Pasto</div>
+                        <div class="stat-value">${mediaKcal}</div>
+                    </div>
+                    <div class="stat-card pink">
+                        <div class="stat-label">Media Insulina</div>
+                        <div class="stat-value">${mediaInsulina}U</div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 24px; padding: 24px;">
+                    <h3>🏷️ Distribuzione per Tag</h3>
+                    ${renderDistribuzioneTag()}
+                </div>
+            `;
+        }
+
+        function renderDistribuzioneTag() {
+            const tagCount = {};
+            storico.forEach(p => {
+                p.tags.forEach(tid => {
+                    tagCount[tid] = (tagCount[tid] || 0) + 1;
+                });
+            });
+
+            return Object.keys(tagCount).map(tid => {
+                const tag = TAG_COLORS.find(t => t.id === parseInt(tid));
+                const count = tagCount[tid];
+                const percentage = ((count / storico.length) * 100).toFixed(1);
+                
+                return `
+                    <div style="margin: 16px 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span style="font-weight: 600;">${tag.nome}</span>
+                            <span style="color: #666;">${count} pasti (${percentage}%)</span>
+                        </div>
+                        <div style="width: 100%; background: #e2e8f0; border-radius: 999px; height: 12px;">
+                            <div style="background: ${tag.colore}; height: 100%; border-radius: 999px; width: ${percentage}%; transition: width 0.3s;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ========== NAVIGAZIONE ==========
+        function cambiaView(view) {
+            currentView = view;
+            
+            // Nascondi tutte le view
+            document.getElementById('view-calcolo').classList.add('hidden');
+            document.getElementById('view-ricette').classList.add('hidden');
+            document.getElementById('view-storico').classList.add('hidden');
+            document.getElementById('view-stats').classList.add('hidden');
+            
+            // Mostra view selezionata
+            document.getElementById('view-' + view).classList.remove('hidden');
+            
+            // Aggiorna bottoni
+            document.querySelectorAll('.nav-buttons button').forEach(btn => {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-secondary');
+            });
+            event.target.classList.remove('btn-secondary');
+            event.target.classList.add('btn-primary');
+            
+            // Render view specifica
+            if (view === 'ricette') {
+                renderRicette();
+            } else if (view === 'storico') {
+                renderStorico();
+            } else if (view === 'stats') {
+                renderStats();
+            }
+        }
+
+        // ========== AGGIORNA UI ==========
+        function aggiornaUI() {
+            renderListaPasto();
+            ricalcolaTotali();
+            renderRecenti();
+            renderPreferiti();
+            renderTags();
+            
+            if (currentView === 'storico') {
+                renderStorico();
+            } else if (currentView === 'stats') {
+                renderStats();
+            }
+        }
+    </script>
+</body>
+</html>

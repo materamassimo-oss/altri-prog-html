@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore Zuccheri per Diabetici</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e0f7fa, #bbdefb);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 800px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1565c0;
+            margin-bottom: 25px;
+            font-size: 28px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .input-section {
+            background-color: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: white;
+        }
+        
+        button {
+            background: linear-gradient(to right, #1565c0, #0d47a1);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(21, 101, 192, 0.3);
+        }
+        
+        button:hover {
+            background: linear-gradient(to right, #0d47a1, #0d47a1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(21, 101, 192, 0.4);
+        }
+        
+        .result {
+            background-color: #e3f2fd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+        
+        .result h2 {
+            color: #1565c0;
+            margin-bottom: 15px;
+        }
+        
+        .result p {
+            font-size: 18px;
+            margin: 10px 0;
+            color: #333;
+        }
+        
+        .alimenti-list {
+            background-color: #f5f5f5;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+        
+        .alimenti-list h2 {
+            color: #1565c0;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .alimenti-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        
+        .alimento-item {
+            background-color: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            font-size: 14px;
+        }
+        
+        .alimento-item span {
+            font-weight: bold;
+            color: #1565c0;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .alimenti-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Calcolatore Zuccheri per Diabetici</h1>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="cibo">Seleziona il cibo:</label>
+                <select id="cibo">
+                    <option value="">-- Seleziona un cibo --</option>
+                    <option value="Mela">Mela (10.4g/100g)</option>
+                    <option value="Banana">Banana (12.2g/100g)</option>
+                    <option value="Arancia">Arancia (9.3g/100g)</option>
+                    <option value="Pera">Pera (10.0g/100g)</option>
+                    <option value="Fragola">Fragola (5.5g/100g)</option>
+                    <option value="Mango">Mango (13.7g/100g)</option>
+                    <option value="Kiwi">Kiwi (9.0g/100g)</option>
+                    <option value="Pesca">Pesca (9.5g/100g)</option>
+                    <option value="Uva">Uva (15.0g/100g)</option>
+                    <option value="Yogurt">Yogurt (10.0g/100g)</option>
+                    <option value="Latte">Latte (12.0g/100g)</option>
+                    <option value="Pane">Pane (48.0g/100g)</option>
+                    <option value="Biscotti">Biscotti (45.0g/100g)</option>
+                    <option value="Cupcake">Cupcake (60.0g/100g)</option>
+                    <option value="Caffè">Caffè (0.0g/100g)</option>
+                    <option value="Tè">Tè (0.0g/100g)</option>
+                    <option value="Acqua">Acqua (0.0g/100g)</option>
+                    <option value="Carote">Carote (5.0g/100g)</option>
+                    <option value="Cetriolo">Cetriolo (2.0g/100g)</option>
+                    <option value="Pomodoro">Pomodoro (3.0g/100g)</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <label for="quantità">Quantità (grammi):</label>
+                <input type="number" id="quantità" placeholder="Inserisci la quantità in grammi" min="1">
+            </div>
+            
+            <button onclick="calcolaZuccheri()">Calcola Zuccheri</button>
+        </div>
+        
+        <div class="result" id="risultato">
+            <h2>Risultato del Calcolo</h2>
+            <p id="messaggio"></p>
+        </div>
+        
+        <div class="alimenti-list">
+            <h2>Alimenti Comuni con Contenuto Zuccheri</h2>
+            <div class="alimenti-grid" id="alimentiGrid">
+                <!-- Lista alimenti verrà popolata con JavaScript -->
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Nota: I valori sono approssimativi e possono variare in base al prodotto specifico</p>
+        </div>
+    </div>
+
+    <script>
+        // Dati degli alimenti con contenuto zuccheri
+        const alimenti = [
+            {nome: "Mela", zuccheri: 10.4},
+            {nome: "Banana", zuccheri: 12.2},
+            {nome: "Arancia", zuccheri: 9.3},
+            {nome: "Pera", zuccheri: 10.0},
+            {nome: "Fragola", zuccheri: 5.5},
+            {nome: "Mango", zuccheri: 13.7},
+            {nome: "Kiwi", zuccheri: 9.0},
+            {nome: "Pesca", zuccheri: 9.5},
+            {nome: "Uva", zuccheri: 15.0},
+            {nome: "Yogurt", zuccheri: 10.0},
+            {nome: "Latte", zuccheri: 12.0},
+            {nome: "Pane", zuccheri: 48.0},
+            {nome: "Biscotti", zuccheri: 45.0},
+            {nome: "Cupcake", zuccheri: 60.0},
+            {nome: "Caffè", zuccheri: 0.0},
+            {nome: "Tè", zuccheri: 0.0},
+            {nome: "Acqua", zuccheri: 0.0},
+            {nome: "Carote", zuccheri: 5.0},
+            {nome: "Cetriolo", zuccheri: 2.0},
+            {nome: "Pomodoro", zuccheri: 3.0}
+        ];
+
+        // Popola la griglia degli alimenti
+        function popolaAlimenti() {
+            const grid = document.getElementById('alimentiGrid');
+            grid.innerHTML = '';
+            
+            alimenti.forEach(alimento => {
+                const item = document.createElement('div');
+                item.className = 'alimento-item';
+                item.innerHTML = `<strong>${alimento.nome}</strong><br>
+                                  <span>${alimento.zuccheri}g/100g</span>`;
+                grid.appendChild(item);
+            });
+        }
+
+        // Funzione per calcolare i zuccheri
+        function calcolaZuccheri() {
+            const ciboSelect = document.getElementById('cibo');
+            const quantitàInput = document.getElementById('quantità');
+            const risultato = document.getElementById('risultato');
+            const messaggio = document.getElementById('messaggio');
+            
+            // Verifica input
+            if (!ciboSelect.value) {
+                alert('Seleziona un cibo');
+                return;
+            }
+            
+            if (!quantitàInput.value || quantitàInput.value <= 0) {
+                alert('Inserisci una quantità valida');
+                return;
+            }
+            
+            const cibo = ciboSelect.value;
+            const quantità = parseFloat(quantitàInput.value);
+            
+            // Trova il contenuto zuccheri dell'alimento selezionato
+            const alimento = alimenti.find(item => item.nome === cibo);
+            if (!alimento) {
+                alert('Alimento non trovato');
+                return;
+            }
+            
+            const zuccheriPer100 = alimento.zuccheri;
+            const zuccheriTotali = (quantità * zuccheriPer100) / 100;
+            
+            // Mostra il risultato
+            messaggio.innerHTML = `
+                <strong>Hai consumato ${zuccheriTotali.toFixed(1)} grammi di zuccheri</strong><br>
+                da ${quantità} grammi di ${cibo}<br>
+                Contenuto zuccheri: ${zuccheriPer100}g/100g
+            `;
+            
+            risultato.style.display = 'block';
+            
+            // Scroll verso il risultato
+            risultato.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Inizializza la pagina
+        document.addEventListener('DOMContentLoaded', function() {
+            popolaAlimenti();
+            
+            // Aggiungi event listener per il tasto Enter
+            document.getElementById('quantità').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calcolaZuccheri();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

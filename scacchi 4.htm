@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scacchi Avanzati</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            color: white;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .status {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .player-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .player-info.active {
+            background: rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(8, 60px);
+            grid-template-rows: repeat(8, 60px);
+            border: 4px solid #5d4037;
+            width: 480px;
+            height: 480px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
+            background: #5d4037;
+        }
+
+        .square {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .square.light {
+            background-color: #f0d9b5;
+        }
+
+        .square.dark {
+            background-color: #b58863;
+        }
+
+        .square.selected {
+            background-color: #aec6cf;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .square.valid-move {
+            position: relative;
+        }
+
+        .square.valid-move::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: rgba(0, 128, 0, 0.5);
+            border-radius: 50%;
+        }
+
+        .square.valid-capture {
+            position: relative;
+        }
+
+        .square.valid-capture::after {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 4px solid rgba(255, 0, 0, 0.7);
+            border-radius: 50%;
+            box-sizing: border-box;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        button {
+            background: linear-gradient(to bottom, #4a752c, #2e4d1a);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+            background: linear-gradient(to bottom, #5a953c, #3e6d2a);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .captured-pieces {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .captured-white, .captured-black {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 8px;
+            min-height: 40px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .captured-piece {
+            font-size: 24px;
+        }
+
+        .move-history {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            width: 100%;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .move-history h3 {
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .move-item {
+            padding: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .move-item:last-child {
+            border-bottom: none;
+        }
+
+        .check {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .promotion-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .promotion-options {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .promotion-option {
+            font-size: 40px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+        }
+
+        .promotion-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .game-over {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 2000;
+            display: none;
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.7);
+            border: 3px solid #ff0000;
+        }
+
+        .game-over h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: #ff0000;
+        }
+
+        .game-over p {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .coordinates {
+            position: absolute;
+            font-size: 12px;
+            color: rgba(0, 0, 0, 0.7);
+        }
+
+        .file-coord {
+            bottom: 2px;
+            right: 2px;
+        }
+
+        .rank-coord {
+            top: 2px;
+            left: 2px;
+        }
+
+        .square.light .file-coord {
+            color: rgba(0, 0, 0, 0.7);
+        }
+
+        .square.dark .file-coord {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .square.light .rank-coord {
+            color: rgba(0, 0, 0, 0.7);
+        }
+
+        .square.dark .rank-coord {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .highlight {
+            animation: highlight 0.5s ease;
+        }
+
+        @keyframes highlight {
+            0% { background-color: #ff0; }
+            100% { background-color: #f0d9b5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>Scacchi Avanzati</h1>
+            <div class="status" id="status">Turno: Bianco</div>
+        </div>
+
+        <div class="game-info">
+            <div class="player-info active" id="white-player">
+                <div>Giocatore Bianco</div>
+                <div id="white-time">60:00</div>
+            </div>
+            <div class="player-info" id="black-player">
+                <div>Giocatore Nero</div>
+                <div id="black-time">60:00</div>
+            </div>
+        </div>
+
+        <div class="board" id="chessboard">
+            <!-- Scacchiera generata da JavaScript -->
+        </div>
+
+        <div class="captured-pieces">
+            <div class="captured-white" id="captured-white">
+                <span class="captured-piece">♙</span>
+                <span class="captured-piece">♖</span>
+                <span class="captured-piece">♘</span>
+                <span class="captured-piece">♗</span>
+                <span class="captured-piece">♕</span>
+            </div>
+            <div class="captured-black" id="captured-black">
+                <span class="captured-piece">♟</span>
+                <span class="captured-piece">♜</span>
+                <span class="captured-piece">♞</span>
+                <span class="captured-piece">♝</span>
+                <span class="captured-piece">♛</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="undo-btn">Annulla Mossa</button>
+            <button id="new-game-btn">Nuova Partita</button>
+            <button id="flip-board-btn">Capovolgi Scacchiera</button>
+        </div>
+
+        <div class="move-history">
+            <h3>Cronologia Mosse</h3>
+            <div id="history-list"></div>
+        </div>
+    </div>
+
+    <div class="promotion-modal" id="promotion-modal">
+        <h3>Scelta della Pedina</h3>
+        <div class="promotion-options">
+            <div class="promotion-option" data-piece="♛">♕</div>
+            <div class="promotion-option" data-piece="♜">♖</div>
+            <div class="promotion-option" data-piece="♝">♗</div>
+            <div class="promotion-option" data-piece="♞">♘</div>
+        </div>
+    </div>
+
+    <div class="game-over" id="game-over">
+        <h2 id="game-over-title">Partita Terminata</h2>
+        <p id="game-over-message"></p>
+        <button id="restart-btn">Gioca Ancora</button>
+    </div>
+
+    <script>
+        class ChessGame {
+            constructor() {
+                this.board = [];
+                this.currentPlayer = 'white';
+                this.selectedPiece = null;
+                this.validMoves = [];
+                this.moveHistory = [];
+                this.gameOver = false;
+                this.isFlipped = false;
+                this.whiteTime = 60 * 60; // 60 minuti in secondi
+                this.blackTime = 60 * 60;
+                this.timer = null;
+                this.pieces = {
+                    'white': {
+                        'king': '♔',
+                        'queen': '♕',
+                        'rook': '♖',
+                        'bishop': '♗',
+                        'knight': '♘',
+                        'pawn': '♙'
+                    },
+                    'black': {
+                        'king': '♚',
+                        'queen': '♛',
+                        'rook': '♜',
+                        'bishop': '♝',
+                        'knight': '♞',
+                        'pawn': '♟'
+                    }
+                };
+
+                this.initializeBoard();
+                this.renderBoard();
+                this.setupEventListeners();
+                this.startTimer();
+            }
+
+            initializeBoard() {
+                // Crea la scacchiera vuota
+                this.board = Array(8).fill().map(() => Array(8).fill(null));
+                
+                // Posiziona le pedine nere
+                this.board[0] = [
+                    {type: 'rook', color: 'black', hasMoved: false},
+                    {type: 'knight', color: 'black', hasMoved: false},
+                    {type: 'bishop', color: 'black', hasMoved: false},
+                    {type: 'queen', color: 'black', hasMoved: false},
+                    {type: 'king', color: 'black', hasMoved: false},
+                    {type: 'bishop', color: 'black', hasMoved: false},
+                    {type: 'knight', color: 'black', hasMoved: false},
+                    {type: 'rook', color: 'black', hasMoved: false}
+                ];
+                
+                for (let i = 0; i < 8; i++) {
+                    this.board[1][i] = {type: 'pawn', color: 'black', hasMoved: false};
+                }
+                
+                // Posiziona le pedine bianche
+                this.board[7] = [
+                    {type: 'rook', color: 'white', hasMoved: false},
+                    {type: 'knight', color: 'white', hasMoved: false},
+                    {type: 'bishop', color: 'white', hasMoved: false},
+                    {type: 'queen', color: 'white', hasMoved: false},
+                    {type: 'king', color: 'white', hasMoved: false},
+                    {type: 'bishop', color: 'white', hasMoved: false},
+                    {type: 'knight', color: 'white', hasMoved: false},
+                    {type: 'rook', color: 'white', hasMoved: false}
+                ];
+                
+                for (let i = 0; i < 8; i++) {
+                    this.board[6][i] = {type: 'pawn', color: 'white', hasMoved: false};
+                }
+            }
+
+            renderBoard() {
+                const boardElement = document.getElementById('chessboard');
+                boardElement.innerHTML = '';
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const square = document.createElement('div');
+                        square.className = `square ${(row + col) % 2 === 0 ? 'light' : 'dark'}`;
+                        square.dataset.row = row;
+                        square.dataset.col = col;
+                        
+                        // Aggiungi coordinate
+                        if (row === 7) {
+                            const fileCoord = document.createElement('span');
+                            fileCoord.className = 'coordinates file-coord';
+                            fileCoord.textContent = String.fromCharCode(97 + col);
+                            square.appendChild(fileCoord);
+                        }
+                        
+                        if (col === 0) {
+                            const rankCoord = document.createElement('span');
+                            rankCoord.className = 'coordinates rank-coord';
+                            rankCoord.textContent = 8 - row;
+                            square.appendChild(rankCoord);
+                        }
+                        
+                        const piece = this.board[row][col];
+                        if (piece) {
+                            square.textContent = this.pieces[piece.color][piece.type];
+                        }
+                        
+                        boardElement.appendChild(square);
+                    }
+                }
+                
+                this.updateBoardDisplay();
+            }
+
+            updateBoardDisplay() {
+                const squares = document.querySelectorAll('.square');
+                squares.forEach(square => {
+                    const row = parseInt(square.dataset.row);
+                    const col = parseInt(square.dataset.col);
+                    const piece = this.board[row][col];
+                    
+                    // Rimuovi classi precedenti
+                    square.classList.remove('selected', 'valid-move', 'valid-capture');
+                    
+                    // Aggiungi classe per la pedina selezionata
+                    if (this.selectedPiece && this.selectedPiece.row === row && this.selectedPiece.col === col) {
+                        square.classList.add('selected');
+                    }
+                    
+                    // Aggiungi classi per mosse valide
+                    if (this.validMoves.some(move => move.row === row && move.col === col)) {
+                        const targetPiece = this.board[row][col];
+                        if (targetPiece) {
+                            square.classList.add('valid-capture');
+                        } else {
+                            square.classList.add('valid-move');
+                        }
+                    }
+                });
+            }
+
+            setupEventListeners() {
+                const boardElement = document.getElementById('chessboard');
+                boardElement.addEventListener('click', (e) => {
+                    if (this.gameOver) return;
+                    
+                    const square = e.target.closest('.square');
+                    if (!square) return;
+                    
+                    const row = parseInt(square.dataset.row);
+                    const col = parseInt(square.dataset.col);
+                    
+                    this.handleSquareClick(row, col);
+                });
+                
+                document.getElementById('undo-btn').addEventListener('click', () => {
+                    this.undoMove();
+                });
+                
+                document.getElementById('new-game-btn').addEventListener('click', () => {
+                    this.newGame();
+                });
+                
+                document.getElementById('flip-board-btn').addEventListener('click', () => {
+                    this.flipBoard();
+                });
+                
+                // Gestione delle opzioni di promozione
+                document.querySelectorAll('.promotion-option').forEach(option => {
+                    option.addEventListener('click', (e) => {
+                        const pieceType = e.target.dataset.piece;
+                        this.completePromotion(pieceType);
+                    });
+                });
+                
+                document.getElementById('restart-btn').addEventListener('click', () => {
+                    this.newGame();
+                });
+            }
+
+            handleSquareClick(row, col) {
+                if (this.gameOver) return;
+                
+                const piece = this.board[row][col];
+                
+                // Se non c'è una pedina selezionata
+                if (!this.selectedPiece) {
+                    if (piece && piece.color === this.currentPlayer) {
+                        this.selectedPiece = {row, col, piece};
+                        this.calculateValidMoves(row, col);
+                        this.updateBoardDisplay();
+                    }
+                    return;
+                }
+                
+                // Se clicco sulla stessa pedina, deseleziono
+                if (this.selectedPiece.row === row && this.selectedPiece.col === col) {
+                    this.selectedPiece = null;
+                    this.validMoves = [];
+                    this.updateBoardDisplay();
+                    return;
+                }
+                
+                // Verifica se la mossa è valida
+                const isValidMove = this.validMoves.some(move => move.row === row && move.col === col);
+                
+                if (isValidMove) {
+                    this.makeMove(this.selectedPiece.row, this.selectedPiece.col, row, col);
+                } else if (piece && piece.color === this.currentPlayer) {
+                    // Se clicco su una pedina del giocatore corrente, seleziono quella
+                    this.selectedPiece = {row, col, piece};
+                    this.calculateValidMoves(row, col);
+                    this.updateBoardDisplay();
+                } else {
+                    // Altrimenti deseleziono
+                    this.selectedPiece = null;
+                    this.validMoves = [];
+                    this.updateBoardDisplay();
+                }
+            }
+
+            calculateValidMoves(row, col) {
+                this.validMoves = [];
+                const piece = this.board[row][col];
+                
+                if (!piece) return;
+                
+                // Calcola mosse valide basate sul tipo di pedina
+                switch (piece.type) {
+                    case 'pawn':
+                        this.calculatePawnMoves(row, col);
+                        break;
+                    case 'rook':
+                        this.calculateRookMoves(row, col);
+                        break;
+                    case 'knight':
+                        this.calculateKnightMoves(row, col);
+                        break;
+                    case 'bishop':
+                        this.calculateBishopMoves(row, col);
+                        break;
+                    case 'queen':
+                        this.calculateQueenMoves(row, col);
+                        break;
+                    case 'king':
+                        this.calculateKingMoves(row, col);
+                        break;
+                }
+                
+                // Filtra mosse che non portano a catturare il re avversario
+                this.validMoves = this.validMoves.filter(move => {
+                    const targetPiece = this.board[move.row][move.col];
+                    return !targetPiece || targetPiece.type !== 'king';
+                });
+            }
+
+            calculatePawnMoves(row, col) {
+                const piece = this.board[row][col];
+                const direction = piece.color === 'white' ? -1 : 1;
+                const startRow = piece.color === 'white' ? 6 : 1;
+                
+                // Movimento avanti
+                if (this.isValidPosition(row + direction, col) && !this.board[row + direction][col]) {
+                    this.validMoves.push({row: row + direction, col: col});
+                    
+                    // Movimento doppio dal posto iniziale
+                    if (row === startRow && !this.board[row + 2 * direction][col]) {
+                        this.validMoves.push({row: row + 2 * direction, col: col});
+                    }
+                }
+                
+                // Cattura diagonale
+                for (let offset of [-1, 1]) {
+                    if (this.isValidPosition(row + direction, col + offset)) {
+                        const targetPiece = this.board[row + direction][col + offset];
+                        if (targetPiece && targetPiece.color !== piece.color) {
+                            this.validMoves.push({row: row + direction, col: col + offset});
+                        }
+                    }
+                }
+            }
+
+            calculateRookMoves(row, col) {
+                const piece = this.board[row][col];
+                const directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+                
+                for (let [dx, dy] of directions) {
+                    for (let i = 1; i < 8; i++) {
+                        const newRow = row + dx * i;
+                        const newCol = col + dy * i;
+                        
+                        if (!this.isValidPosition(newRow, newCol)) break;
+                        
+                        const targetPiece = this.board[newRow][newCol];
+                        if (!targetPiece) {
+                            this.validMoves.push({row: newRow, col: newCol});
+                        } else {
+                            if (targetPiece.color !== piece.color) {
+                                this.validMoves.push({row: newRow, col: newCol});
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+
+            calculateKnightMoves(row, col) {
+                const piece = this.board[row][col];
+                const moves = [
+                    [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+                    [1, -2], [1, 2], [2, -1], [2, 1]
+                ];
+                
+                for (let [dx, dy] of moves) {
+                    const newRow = row + dx;
+                    const newCol = col + dy;
+                    
+                    if (this.isValidPosition(newRow, newCol)) {
+                        const targetPiece = this.board[newRow][newCol];
+                        if (!targetPiece || targetPiece.color !== piece.color) {
+                            this.validMoves.push({row: newRow, col: newCol});
+                        }
+                    }
+                }
+            }
+
+            calculateBishopMoves(row, col) {
+                const piece = this.board[row][col];
+                const directions = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+                
+                for (let [dx, dy] of directions) {
+                    for (let i = 1; i < 8; i++) {
+                        const newRow = row + dx * i;
+                        const newCol = col + dy * i;
+                        
+                        if (!this.isValidPosition(newRow, newCol)) break;
+                        
+                        const targetPiece = this.board[newRow][newCol];
+                        if (!targetPiece) {
+                            this.validMoves.push({row: newRow, col: newCol});
+                        } else {
+                            if (targetPiece.color !== piece.color) {
+                                this.validMoves.push({row: newRow, col: newCol});
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+
+            calculateQueenMoves(row, col) {
+                this.calculateRookMoves(row, col);
+                this.calculateBishopMoves(row, col);
+            }
+
+            calculateKingMoves(row, col) {
+                const piece = this.board[row][col];
+                const moves = [
+                    [-1, -1], [-1, 0], [-1, 1],
+                    [0, -1],           [0, 1],
+                    [1, -1],  [1, 0],  [1, 1]
+                ];
+                
+                for (let [dx, dy] of moves) {
+                    const newRow = row + dx;
+                    const newCol = col + dy;
+                    
+                    if (this.isValidPosition(newRow, newCol)) {
+                        const targetPiece = this.board[newRow][newCol];
+                        if (!targetPiece || targetPiece.color !== piece.color) {
+                            this.validMoves.push({row: newRow, col: newCol});
+                        }
+                    }
+                }
+            }
+
+            isValidPosition(row, col) {
+                return row >= 0 && row < 8 && col >= 0 && col < 8;
+            }
+
+            makeMove(fromRow, fromCol, toRow, toCol) {
+                const piece = this.board[fromRow][fromCol];
+                const targetPiece = this.board[toRow][toCol];
+                
+                // Registra la mossa
+                const move = {
+                    from: {row: fromRow, col: fromCol},
+                    to: {row: toRow, col: toCol},
+                    piece: piece,
+                    capturedPiece: targetPiece
+                };
+                
+                this.moveHistory.push(move);
+                
+                // Esegui la mossa
+                this.board[toRow][toCol] = piece;
+                this.board[fromRow][fromCol] = null;
+                
+                // Imposta hasMoved a true
+                piece.hasMoved = true;
+                
+                // Gestisci la promozione del pedone
+                if (piece.type === 'pawn' && (toRow === 0 || toRow === 7)) {
+                    this.promotePawn(toRow, toCol);
+                    return;
+                }
+                
+                // Cambia giocatore
+                this.currentPlayer = this.currentPlayer === 'white' ? 'black' : 'white';
+                this.selectedPiece = null;
+                this.validMoves = [];
+                
+                this.updateBoardDisplay();
+                this.checkGameEnd();
+            }
+
+            promotePawn(row, col) {
+                // Mostra il modal per la promozione
+                this.selectedPiece = {row, col};
+                document.getElementById('promotion-modal').style.display = 'block';
+            }
+
+            completePromotion(pieceType) {
+                const {row, col} = this.selectedPiece;
+                const piece = this.board[row][col];
+                
+                if (piece && piece.type === 'pawn') {
+                    piece.type = pieceType;
+                    this.selectedPiece = null;
+                    document.getElementById('promotion-modal').style.display = 'none';
+                    
+                    // Cambia giocatore
+                    this.currentPlayer = this.currentPlayer === 'white' ? 'black' : 'white';
+                    this.updateBoardDisplay();
+                    this.checkGameEnd();
+                }
+            }
+
+            undoMove() {
+                if (this.moveHistory.length === 0) return;
+                
+                const lastMove = this.moveHistory.pop();
+                const {from, to, piece, capturedPiece} = lastMove;
+                
+                // Ripristina la mossa
+                this.board[from.row][from.col] = piece;
+                this.board[to.row][to.col] = capturedPiece;
+                
+                // Ripristina hasMoved
+                piece.hasMoved = false;
+                
+                // Cambia giocatore
+                this.currentPlayer = this.currentPlayer === 'white' ? 'black' : 'white';
+                this.selectedPiece = null;
+                this.validMoves = [];
+                
+                this.updateBoardDisplay();
+            }
+
+            checkGameEnd() {
+                // Controllo semplice per fine partita (in un gioco reale dovrebbe controllare scacco matto)
+                let whiteKingExists = false;
+                let blackKingExists = false;
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = this.board[row][col];
+                        if (piece && piece.type === 'king') {
+                            if (piece.color === 'white') whiteKingExists = true;
+                            if (piece.color === 'black') blackKingExists = true;
+                        }
+                    }
+                }
+                
+                if (!whiteKingExists) {
+                    this.endGame('Il giocatore nero vince!', 'black');
+                } else if (!blackKingExists) {
+                    this.endGame('Il giocatore bianco vince!', 'white');
+                }
+            }
+
+            endGame(message, winner) {
+                this.gameOver = true;
+                document.getElementById('game-over-message').textContent = message;
+                document.getElementById('game-over-title').textContent = 'Partita Terminata';
+                document.getElementById('game-over').style.display = 'block';
+            }
+
+            newGame() {
+                this.board = [];
+                this.currentPlayer = 'white';
+                this.selectedPiece = null;
+                this.validMoves = [];
+                this.moveHistory = [];
+                this.gameOver = false;
+                this.whiteTime = 60 * 60;
+                this.blackTime = 60 * 60;
+                
+                this.initializeBoard();
+                this.renderBoard();
+                this.updateBoardDisplay();
+                
+                document.getElementById('game-over').style.display = 'none';
+                this.startTimer();
+            }
+
+            flipBoard() {
+                // Funzione per invertire la visualizzazione della scacchiera (non implementata in questo esempio)
+            }
+
+            startTimer() {
+                // Inizializza il timer per il gioco
+                const timer = setInterval(() => {
+                    if (!this.gameOver) {
+                        if (this.currentPlayer === 'white') {
+                            this.whiteTime--;
+                        } else {
+                            this.blackTime--;
+                        }
+                        
+                        if (this.whiteTime <= 0 || this.blackTime <= 0) {
+                            clearInterval(timer);
+                            this.endGame('Tempo scaduto!', this.whiteTime <= 0 ? 'black' : 'white');
+                        }
+                    }
+                }, 1000);
+            }
+
+            flipBoard() {
+                // Funzione per invertire la visualizzazione della scacchiera (non implementata in questo esempio)
+            }
+
+            isValidPosition(row, col) {
+                return row >= 0 && row < 8 && col >= 0 && col < 8;
+            }
+        }
+        
+        // Inizializza il gioco
+        const game = new ChessGame();
+        game.initialize();
+    </script>
+</body>
+</html>

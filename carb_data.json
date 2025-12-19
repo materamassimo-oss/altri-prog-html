@@ -1,0 +1,18 @@
+{
+    "daily_log": {
+        "2025-09-16": {
+            "Colazione": [
+                {
+                    "name": "mela",
+                    "quantity": 100,
+                    "carbs": 14
+                }
+            ],
+            "Pranzo": [],
+            "Cena": []
+        }
+    },
+    "favorites": [
+        "banana"
+    ]
+}

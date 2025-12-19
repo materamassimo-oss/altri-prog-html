@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Gioco degli Scacchi</title>
+  <style>
+    table {
+      border-collapse: collapse;
+      margin: 20px auto;
+    }
+    td {
+      width: 50px;
+      height: 50px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 24px;
+      cursor: pointer;
+    }
+    .light { background-color: #f0d9b5; }
+    .dark { background-color: #b58863; }
+    .selected { background-color: #ff0000; }
+  </style>
+</head>
+<body>
+
+<h2 style="text-align: center;">Scacchi</h2>
+
+<table id="scacchiera"></table>
+
+<script>
+  // Scacchiera iniziale (8x8)
+  let board = [
+    ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
+    ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
+    ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R']
+  ];
+
+  let selected = null;
+  let currentPlayer = 'white'; // o 'black'
+
+  function renderBoard() {
+    const table = document.getElementById('scacchiera');
+    table.innerHTML = '';
+
+    for (let row = 0; row < 8; row++) {
+      const tr = document.createElement('tr');
+      for (let col = 0; col < 8; col++) {
+        const td = document.createElement('td');
+        td.className = (row + col) % 2 === 0 ? 'light' : 'dark';
+        td.dataset.row = row;
+        td.dataset.col = col;
+
+        if (board[row][col]) {
+          td.textContent = board[row][col];
+        }
+
+        td.addEventListener('click', () => handleCellClick(row, col));
+        tr.appendChild(td);
+      }
+      table.appendChild(tr);
+    }
+  }
+
+  function handleCellClick(row, col) {
+    if (selected === null) {
+      // Se clicco su una pedina del giocatore corrente
+      if (board[row][col] && isWhitePiece(board[row][col]) === (currentPlayer === 'white')) {
+        selected = [row, col];
+        highlightCell(row, col);
+      }
+    } else {
+      const [prevRow, prevCol] = selected;
+      if (row === prevRow && col === prevCol) {
+        // Deseleziona
+        selected = null;
+        renderBoard();
+        return;
+      }
+
+      // Muovi la pedina
+      movePiece(prevRow, prevCol, row, col);
+      selected = null;
+
+      // Dopo la mossa del giocatore, fai muovere il computer
+      setTimeout(() => {
+        computerMove();
+        renderBoard();
+      }, 500);
+    }
+  }
+
+  function movePiece(fromRow, fromCol, toRow, toCol) {
+    board[toRow][toCol] = board[fromRow][fromCol];
+    board[fromRow][fromCol] = null;
+  }
+
+  function highlightCell(row, col) {
+    const cells = document.querySelectorAll('td');
+    cells.forEach(cell => {
+      cell.classList.remove('selected');
+    });
+    const cell = document.querySelector(`td[data-row="${row}"][data-col="${col}"]`);
+    if (cell) cell.classList.add('selected');
+  }
+
+  function isWhitePiece(piece) {
+    return piece && piece === piece.toUpperCase();
+  }
+
+  function computerMove() {
+    // Trova tutte le mosse valide (semplice implementazione)
+    let moves = [];
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 8; col++) {
+        if (board[row][col] && !isWhitePiece(board[row][col])) {
+          // Trova mosse valide per la pedina nera
+          for (let toRow = 0; toRow < 8; toRow++) {
+            for (let toCol = 0; toCol < 8; toCol++) {
+              if (board[toRow][toCol] === null || !isWhitePiece(board[toRow][toCol])) {
+                moves.push({ from: [row, col], to: [toRow, toCol] });
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if (moves.length > 0) {
+      const randomMove = moves[Math.floor(Math.random() * moves.length)];
+      const [fromRow, fromCol] = randomMove.from;
+      const [toRow, toCol] = randomMove.to;
+      movePiece(fromRow, fromCol, toRow, toCol);
+    }
+  }
+
+  renderBoard();
+</script>
+
+</body>
+</html>

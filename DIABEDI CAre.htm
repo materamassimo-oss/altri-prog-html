@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiabetiCare - Calcolatore Pasti per Diabetici</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #388E3C;
+            --secondary: #2196F3;
+            --danger: #f44336;
+            --warning: #FF9800;
+            --success: #4CAF50;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border: #dee2e6;
+            --card-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        .search-section {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .search-section input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .search-section button {
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: var(--transition);
+        }
+
+        .search-section button:hover {
+            background: var(--light-gray);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #1976D2;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #F57C00;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.9rem;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .food-item {
+            background: var(--light);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .food-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+
+        .food-item.ig-low {
+            border-left: 4px solid #4CAF50;
+        }
+
+        .food-item.ig-medium {
+            border-left: 4px solid #FF9800;
+        }
+
+        .food-item.ig-high {
+            border-left: 4px solid #f44336;
+        }
+
+        .food-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+
+        .food-ig {
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .ig-low-badge {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .ig-medium-badge {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .ig-high-badge {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .meal-section {
+            margin-bottom: 20px;
+        }
+
+        .meal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: var(--light);
+            border-radius: 8px;
+        }
+
+        .meal-title {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .meal-stats {
+            display: flex;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .meal-items {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+            background: var(--light);
+            border-radius: 8px;
+        }
+
+        .meal-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .meal-item-info {
+            flex: 1;
+        }
+
+        .meal-item-name {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .meal-item-details {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .meal-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .meal-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .meal-controls select {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .meal-controls input {
+            width: 80px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .stat-card-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .stat-card-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .ig-indicator {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .ig-low-indicator {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .ig-medium-indicator {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .ig-high-indicator {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .chart-container {
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        .recommendations {
+            background: #e3f2fd;
+            border-left: 4px solid var(--secondary);
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+        }
+
+        .recommendations h4 {
+            margin-bottom: 10px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommendations ul {
+            padding-left: 20px;
+        }
+
+        .recommendations li {
+            margin-bottom: 8px;
+        }
+
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .history-item:hover {
+            background: var(--light);
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .history-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .history-date {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .history-summary {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+        }
+
+        .history-stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-radius: 6px 6px 0 0;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 2000;
+            transform: translateX(200%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: var(--success);
+        }
+
+        .notification.error {
+            background: var(--danger);
+        }
+
+        .notification.warning {
+            background: var(--warning);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .search-section {
+                width: 100%;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .meal-stats {
+                flex-wrap: wrap;
+            }
+            
+            .history-summary {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .meal-controls {
+                flex-direction: column;
+            }
+            
+            .meal-controls input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-apple-alt"></i>
+                    <span>DiabetiCare</span>
+                </div>
+                <div class="search-section">
+                    <input type="text" id="searchInput" placeholder="Cerca alimenti...">
+                    <button id="searchBtn"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="left-column">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-utensils"></i> Archivio Alimenti</h2>
+                        <div>
+                            <select id="categoryFilter">
+                                <option value="">Tutte le categorie</option>
+                                <option value="cereali">Cereali</option>
+                                <option value="frutta">Frutta</option>
+                                <option value="verdura">Verdura</option>
+                                <option value="legumi">Legumi</option>
+                                <option value="proteine">Proteine</option>
+                                <option value="latticini">Latticini</option>
+                                <option value="frutta_secca">Frutta Secca</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="food-grid" id="foodGrid">
+                        <!-- Alimenti verranno inseriti qui dinamicamente -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-history"></i> Storico Pasti</h2>
+                        <button class="btn btn-primary btn-sm" id="saveMealBtn">
+                            <i class="fas fa-save"></i> Salva Pasto
+                        </button>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <!-- Storico pasti verrà inserito qui -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-column">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-clipboard-list"></i> Composizione Pasto</h2>
+                        <div>
+                            <button class="btn btn-danger btn-sm" id="resetMealBtn">
+                                <i class="fas fa-trash"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-section">
+                        <div class="meal-header">
+                            <div class="meal-title">
+                                <i class="fas fa-sun"></i> Colazione
+                            </div>
+                            <div class="meal-stats">
+                                <div class="stat-item">
+                                    <div class="stat-value" id="colazioneCalories">0</div>
+                                    <div class="stat-label">Cal</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="colazioneCarbs">0g</div>
+                                    <div class="stat-label">Carb</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="meal-items" id="colazioneItems">
+                            <!-- Elementi pasto verranno inseriti qui -->
+                        </div>
+                        <div class="meal-controls">
+                            <select id="colazioneFoodSelect">
+                                <option value="">Seleziona un alimento</option>
+                            </select>
+                            <input type="number" id="colazioneQuantity" min="1" value="100" placeholder="Grammi">
+                            <button class="btn btn-primary" id="addColazioneBtn">
+                                <i class="fas fa-plus"></i> Aggiungi
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-section">
+                        <div class="meal-header">
+                            <div class="meal-title">
+                                <i class="fas fa-cloud-sun"></i> Pranzo
+                            </div>
+                            <div class="meal-stats">
+                                <div class="stat-item">
+                                    <div class="stat-value" id="pranzoCalories">0</div>
+                                    <div class="stat-label">Cal</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="pranzoCarbs">0g</div>
+                                    <div class="stat-label">Carb</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="meal-items" id="pranzoItems">
+                            <!-- Elementi pasto verranno inseriti qui -->
+                        </div>
+                        <div class="meal-controls">
+                            <select id="pranzoFoodSelect">
+                                <option value="">Seleziona un alimento</option>
+                            </select>
+                            <input type="number" id="pranzoQuantity" min="1" value="100" placeholder="Grammi">
+                            <button class="btn btn-primary" id="addPranzoBtn">
+                                <i class="fas fa-plus"></i> Aggiungi
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-section">
+                        <div class="meal-header">
+                            <div class="meal-title">
+                                <i class="fas fa-moon"></i> Cena
+                            </div>
+                            <div class="meal-stats">
+                                <div class="stat-item">
+                                    <div class="stat-value" id="cenaCalories">0</div>
+                                    <div class="stat-label">Cal</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="cenaCarbs">0g</div>
+                                    <div class="stat-label">Carb</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="meal-items" id="cenaItems">
+                            <!-- Elementi pasto verranno inseriti qui -->
+                        </div>
+                        <div class="meal-controls">
+                            <select id="cenaFoodSelect">
+                                <option value="">Seleziona un alimento</option>
+                            </select>
+                            <input type="number" id="cenaQuantity" min="1" value="100" placeholder="Grammi">
+                            <button class="btn btn-primary" id="addCenaBtn">
+                                <i class="fas fa-plus"></i> Aggiungi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-chart-pie"></i> Statistiche Nutrizionali</h2>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-card-label">Calorie Totali</div>
+                            <div class="stat-card-value" id="totalCalories">0</div>
+                            <div class="stat-card-label">kcal</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-label">Carboidrati</div>
+                            <div class="stat-card-value" id="totalCarbs">0g</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-label">Proteine</div>
+                            <div class="stat-card-value" id="totalProteins">0g</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-label">Grassi</div>
+                            <div class="stat-card-value" id="totalFats">0g</div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="nutritionChart"></canvas>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 15px 0;">
+                        <div class="stat-card-label">Indice Glicemico Medio del Pasto</div>
+                        <div class="stat-card-value">
+                            <span id="mealGI">0</span>
+                            <span class="ig-indicator" id="giIndicator">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recommendations">
+                    <h4><i class="fas fa-lightbulb"></i> Raccomandazioni Nutrizionali</h4>
+                    <ul id="recommendationsList">
+                        <li>Aggiungi più verdure per aumentare le fibre</li>
+                        <li>Includi proteine magre in ogni pasto</li>
+                        <li>Scegli cereali integrali per un IG più basso</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal per salvare il pasto -->
+    <div class="modal" id="saveMealModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Salva Pasto</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="mealName">Nome del Pasto</label>
+                    <input type="text" id="mealName" placeholder="Es. Colazione bilanciata">
+                </div>
+                <div class="form-group">
+                    <label for="mealDescription">Descrizione (opzionale)</label>
+                    <textarea id="mealDescription" rows="3" placeholder="Note sul pasto..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Annulla</button>
+                <button class="btn btn-primary" id="confirmSaveBtn">Salva Pasto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifiche -->
+    <div class="notification" id="notification"></div>
+
+    <footer>
+        <div class="container">
+            <p>DiabetiCare - Programma per il calcolo dei pasti per diabetici | © 2023</p>
+        </div>
+    </footer>
+
+    <script>
+        // Database alimenti esteso
+        const foodsDatabase = [
+            // Cereali
+            { id: 1, name: "Avena", category: "cereali", calories: 389, carbs: 66.3, proteins: 16.9, fats: 6.9, fiber: 10.6, gi: 55 },
+            { id: 2, name: "Riso Basmati", category: "cereali", calories: 130, carbs: 28.2, proteins: 2.7, fats: 0.3, fiber: 0.4, gi: 50 },
+            { id: 3, name: "Pasta Integrale", category: "cereali", calories: 132, carbs: 25.0, proteins: 5.5, fats: 1.5, fiber: 6.2, gi: 45 },
+            { id: 4, name: "Pane Integrale", category: "cereali", calories: 247, carbs: 41.0, proteins: 13.0, fats: 3.2, fiber: 7.0, gi: 55 },
+            { id: 5, name: "Quinoa", category: "cereali", calories: 120, carbs: 21.3, proteins: 4.4, fats: 1.9, fiber: 2.8, gi: 53 },
+            
+            // Frutta
+            { id: 6, name: "Mela", category: "frutta", calories: 52, carbs: 13.8, proteins: 0.3, fats: 0.2, fiber: 2.4, gi: 38 },
+            { id: 7, name: "Banana", category: "frutta", calories: 89, carbs: 22.8, proteins: 1.1, fats: 0.3, fiber: 2.6, gi: 51 },
+            { id: 8, name: "Arancia", category: "frutta", calories: 47, carbs: 11.8, proteins: 0.9, fats: 0.1, fiber: 2.4, gi: 40 },
+            { id: 9, name: "Uva", category: "frutta", calories: 69, carbs: 18.1, proteins: 0.7, fats: 0.2, fiber: 0.9, gi: 53 },
+            { id: 10, name: "Fragole", category: "frutta", calories: 32, carbs: 7.7, proteins: 0.7, fats: 0.3, fiber: 2.0, gi: 40 },
+            
+            // Verdura
+            { id: 11, name: "Broccoli", category: "verdura", calories: 34, carbs: 7.0, proteins: 2.8, fats: 0.4, fiber: 2.6, gi: 15 },
+            { id: 12, name: "Spinaci", category: "verdura", calories: 23, carbs: 3.6, proteins: 2.9, fats: 0.4, fiber: 2.2, gi: 15 },
+            { id: 13, name: "Carote", category: "verdura", calories: 41, carbs: 10.0, proteins: 0.9, fats: 0.2, fiber: 2.8, gi: 35 },
+            { id: 14, name: "Peperoni", category: "verdura", calories: 20, carbs: 4.6, proteins: 0.9, fats: 0.2, fiber: 1.7, gi: 15 },
+            { id: 15, name: "Zucchine", category: "verdura", calories: 17, carbs: 3.1, proteins: 1.2, fats: 0.3, fiber: 1.0, gi: 15 },
+            
+            // Legumi
+            { id: 16, name: "Lenticchie", category: "legumi", calories: 116, carbs: 20.0, proteins: 9.0, fats: 0.4, fiber: 7.9, gi: 29 },
+            { id: 17, name: "Fagioli Neri", category: "legumi", calories: 132, carbs: 23.7, proteins: 8.9, fats: 0.5, fiber: 8.7, gi: 30 },
+            { id: 18, name: "Ceci", category: "legumi", calories: 164, carbs: 27.4, proteins: 8.9, fats: 2.6, fiber: 7.6, gi: 28 },
+            { id: 19, name: "Fave", category: "legumi", calories: 110, carbs: 19.7, proteins: 7.9, fats: 0.8, fiber: 5.0, gi: 35 },
+            
+            // Proteine
+            { id: 20, name: "Petto Pollo", category: "proteine", calories: 165, carbs: 0, proteins: 31.0, fats: 3.6, fiber: 0, gi: 0 },
+            { id: 21, name: "Salmone", category: "proteine", calories: 208, carbs: 0, proteins: 20.4, fats: 13.4, fiber: 0, gi: 0 },
+            { id: 22, name: "Uova", category: "proteine", calories: 155, carbs: 1.1, proteins: 12.6, fats: 10.6, fiber: 0, gi: 0 },
+            { id: 23, name: "Tofu", category: "proteine", calories: 76, carbs: 1.9, proteins: 8.1, fats: 4.8, fiber: 0.3, gi: 15 },
+            
+            // Latticini
+            { id: 24, name: "Latte Intero", category: "latticini", calories: 61, carbs: 4.8, proteins: 3.2, fats: 3.3, fiber: 0, gi: 31 },
+            { id: 25, name: "Yogurt Greco", category: "latticini", calories: 59, carbs: 3.6, proteins: 10.0, fats: 0.4, fiber: 0, gi: 15 },
+            { id: 26, name: "Formaggio Feta", category: "latticini", calories: 264, carbs: 4.1, proteins: 14.2, fats: 21.3, fiber: 0, gi: 0 },
+            
+            // Frutta Secca
+            { id: 27, name: "Mandorle", category: "frutta_secca", calories: 579, carbs: 21.6, proteins: 21.2, fats: 49.9, fiber: 12.5, gi: 15 },
+            { id: 28, name: "Noci", category: "frutta_secca", calories: 654, carbs: 13.7, proteins: 15.2, fats: 65.2, fiber: 6.7, gi: 15 },
+            { id: 29, name: "Nocciole", category: "frutta_secca", calories: 628, carbs: 16.1, proteins: 14.9, fats: 60.8, fiber: 9.7, gi: 15 },
+            { id: 30, name: "Pistacchi", category: "frutta_secca", calories: 562, carbs: 27.5, proteins: 20.2, fats: 45.3, fiber: 10.3, gi: 15 }
+        ];
+
+        // Stato dell'applicazione
+        let currentMeal = {
+            colazione: [],
+            pranzo: [],
+            cena: []
+        };
+
+        let mealHistory = JSON.parse(localStorage.getItem('mealHistory')) || [];
+        let nutritionChart = null;
+
+        // Inizializzazione
+        document.addEventListener('DOMContentLoaded', function() {
+            renderFoodGrid(foodsDatabase);
+            populateFoodSelects();
+            updateHistoryList();
+            setupEventListeners();
+            updateAllCalculations();
+        });
+
+        // Funzioni di rendering
+        function renderFoodGrid(foods) {
+            const grid = document.getElementById('foodGrid');
+            grid.innerHTML = '';
+            
+            foods.forEach(food => {
+                const igClass = getIGClass(food.gi);
+                const igBadgeClass = getIGBadgeClass(food.gi);
+                
+                const foodElement = document.createElement('div');
+                foodElement.className = `food-item ig-${igClass}`;
+                foodElement.innerHTML = `
+                    <div class="food-name">${food.name}</div>
+                    <div class="food-details">${food.calories} kcal / 100g</div>
+                    <div class="food-ig ig-${igBadgeClass}-badge">${food.gi} IG</div>
+                `;
+                
+                foodElement.addEventListener('click', () => {
+                    // Pre-seleziona nell'ultimo pasto modificato o nel primo disponibile
+                    const selects = ['colazioneFoodSelect', 'pranzoFoodSelect', 'cenaFoodSelect'];
+                    const lastSelect = selects[selects.length - 1];
+                    document.getElementById(lastSelect).value = food.id;
+                });
+                
+                grid.appendChild(foodElement);
+            });
+        }
+
+        function populateFoodSelects() {
+            const selects = ['colazioneFoodSelect', 'pranzoFoodSelect', 'cenaFoodSelect'];
+            
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">Seleziona un alimento</option>';
+                
+                foodsDatabase.forEach(food => {
+                    const option = document.createElement('option');
+                    option.value = food.id;
+                    option.textContent = `${food.name} (${food.gi} IG)`;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        function updateHistoryList() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            if (mealHistory.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 20px;">Nessun pasto salvato</p>';
+                return;
+            }
+            
+            // Mostra solo gli ultimi 10 pasti
+            const recentMeals = mealHistory.slice(-10).reverse();
+            
+            recentMeals.forEach(meal => {
+                const mealElement = document.createElement('div');
+                mealElement.className = 'history-item';
+                mealElement.innerHTML = `
+                    <div class="history-header">
+                        <div class="history-name">${meal.name}</div>
+                        <div class="history-date">${new Date(meal.timestamp).toLocaleDateString()}</div>
+                    </div>
+                    <div class="history-summary">
+                        <div class="history-stat">
+                            <i class="fas fa-fire"></i> ${Math.round(meal.totalCalories)} kcal
+                        </div>
+                        <div class="history-stat">
+                            <i class="fas fa-chart-line"></i> IG ${meal.averageGI.toFixed(1)}
+                        </div>
+                        <div class="history-stat">
+                            <i class="fas fa-apple-alt"></i> ${meal.items.length} alimenti
+                        </div>
+                    </div>
+                `;
+                
+                mealElement.addEventListener('click', () => loadMeal(meal));
+                historyList.appendChild(mealElement);
+            });
+        }
+
+        // Funzioni di calcolo
+        function calculateMealTotals(mealItems) {
+            return mealItems.reduce((totals, item) => {
+                const food = foodsDatabase.find(f => f.id == item.foodId);
+                if (food) {
+                    const ratio = item.quantity / 100;
+                    totals.calories += food.calories * ratio;
+                    totals.carbs += food.carbs * ratio;
+                    totals.proteins += food.proteins * ratio;
+                    totals.fats += food.fats * ratio;
+                    totals.fiber += food.fiber * ratio;
+                    totals.giSum += food.gi * ratio;
+                    totals.totalQuantity += item.quantity;
+                }
+                return totals;
+            }, {
+                calories: 0,
+                carbs: 0,
+                proteins: 0,
+                fats: 0,
+                fiber: 0,
+                giSum: 0,
+                totalQuantity: 0
+            });
+        }
+
+        function calculateOverallTotals() {
+            const colazioneTotals = calculateMealTotals(currentMeal.colazione);
+            const pranzoTotals = calculateMealTotals(currentMeal.pranzo);
+            const cenaTotals = calculateMealTotals(currentMeal.cena);
+            
+            return {
+                calories: colazioneTotals.calories + pranzoTotals.calories + cenaTotals.calories,
+                carbs: colazioneTotals.carbs + pranzoTotals.carbs + cenaTotals.carbs,
+                proteins: colazioneTotals.proteins + pranzoTotals.proteins + cenaTotals.proteins,
+                fats: colazioneTotals.fats + pranzoTotals.fats + cenaTotals.fats,
+                fiber: colazioneTotals.fiber + pranzoTotals.fiber + cenaTotals.fiber,
+                totalQuantity: colazioneTotals.totalQuantity + pranzoTotals.totalQuantity + cenaTotals.totalQuantity
+            };
+        }
+
+        function calculateMealGI(mealItems) {
+            if (mealItems.length === 0) return 0;
+            
+            const totals = calculateMealTotals(mealItems);
+            return totals.totalQuantity > 0 ? totals.giSum / mealItems.length : 0;
+        }
+
+        function getIGClass(gi) {
+            if (gi <= 35) return 'low';
+            if (gi <= 60) return 'medium';
+            return 'high';
+        }
+
+        function getIGBadgeClass(gi) {
+            if (gi <= 35) return 'low';
+            if (gi <= 60) return 'medium';
+            return 'high';
+        }
+
+        function getGIIndicator(gi) {
+            if (gi <= 35) return { text: 'Basso', class: 'ig-low-indicator' };
+            if (gi <= 60) return { text: 'Medio', class: 'ig-medium-indicator' };
+            return { text: 'Alto', class: 'ig-high-indicator' };
+        }
+
+        // Funzioni di aggiornamento UI
+        function updateMealDisplay(mealType) {
+            const itemsContainer = document.getElementById(`${mealType}Items`);
+            const items = currentMeal[mealType];
+            
+            itemsContainer.innerHTML = '';
+            
+            if (items.length === 0) {
+                itemsContainer.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 10px;">Nessun alimento aggiunto</p>';
+                return;
+            }
+            
+            items.forEach((item, index) => {
+                const food = foodsDatabase.find(f => f.id == item.foodId);
+                if (food) {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'meal-item';
+                    itemElement.innerHTML = `
+                        <div class="meal-item-info">
+                            <div class="meal-item-name">${food.name}</div>
+                            <div class="meal-item-details">${item.quantity}g • ${Math.round(food.calories * (item.quantity/100))} kcal</div>
+                        </div>
+                        <div class="meal-item-actions">
+                            <button class="btn btn-danger btn-sm remove-item" data-meal="${mealType}" data-index="${index}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                    itemsContainer.appendChild(itemElement);
+                }
+            });
+            
+            // Aggiungi event listener ai pulsanti rimuovi
+            document.querySelectorAll('.remove-item').forEach(button => {
+                button.addEventListener('click', function() {
+                    const mealType = this.getAttribute('data-meal');
+                    const index = parseInt(this.getAttribute('data-index'));
+                    removeFoodFromMeal(mealType, index);
+                });
+            });
+            
+            // Aggiorna i totali del pasto
+            const totals = calculateMealTotals(items);
+            document.getElementById(`${mealType}Calories`).textContent = Math.round(totals.calories);
+            document.getElementById(`${mealType}Carbs`).textContent = `${totals.carbs.toFixed(1)}g`;
+        }
+
+        function updateAllCalculations() {
+            // Aggiorna i pasti individuali
+            ['colazione', 'pranzo', 'cena'].forEach(mealType => {
+                updateMealDisplay(mealType);
+            });
+            
+            // Calcola i totali complessivi
+            const totals = calculateOverallTotals();
+            
+            document.getElementById('totalCalories').textContent = Math.round(totals.calories);
+            document.getElementById('totalCarbs').textContent = `${totals.carbs.toFixed(1)}g`;
+            document.getElementById('totalProteins').textContent = `${totals.proteins.toFixed(1)}g`;
+            document.getElementById('totalFats').textContent = `${totals.fats.toFixed(1)}g`;
+            
+            // Calcola e mostra l'indice glicemico medio
+            const allItems = [
+                ...currentMeal.colazione,
+                ...currentMeal.pranzo,
+                ...currentMeal.cena
+            ];
+            
+            const averageGI = calculateMealGI(allItems);
+            document.getElementById('mealGI').textContent = averageGI.toFixed(1);
+            
+            const giIndicator = getGIIndicator(averageGI);
+            const indicatorElement = document.getElementById('giIndicator');
+            indicatorElement.textContent = giIndicator.text;
+            indicatorElement.className = `ig-indicator ${giIndicator.class}`;
+            
+            // Aggiorna il grafico
+            updateNutritionChart(totals);
+            
+            // Aggiorna le raccomandazioni
+            updateRecommendations(totals, averageGI);
+        }
+
+        function updateNutritionChart(totals) {
+            const ctx = document.getElementById('nutritionChart').getContext('2d');
+            
+            if (nutritionChart) {
+                nutritionChart.destroy();
+            }
+            
+            nutritionChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Carboidrati', 'Proteine', 'Grassi'],
+                    datasets: [{
+                        data: [
+                            Math.round(totals.carbs * 4), // 4 kcal per grammo di carboidrati
+                            Math.round(totals.proteins * 4), // 4 kcal per grammo di proteine
+                            Math.round(totals.fats * 9) // 9 kcal per grammo di grassi
+                        ],
+                        backgroundColor: [
+                            '#4CAF50',
+                            '#2196F3',
+                            '#FF9800'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} kcal (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateRecommendations(totals, averageGI) {
+            const recommendationsList = document.getElementById('recommendationsList');
+            recommendationsList.innerHTML = '';
+            
+            // Raccomandazioni basate sui valori
+            if (totals.fiber < 25) {
+                const li = document.createElement('li');
+                li.innerHTML = '<i class="fas fa-exclamation-circle"></i> Aggiungi più verdure e cereali integrali per aumentare le fibre';
+                recommendationsList.appendChild(li);
+            }
+            
+            if (totals.proteins < 50) {
+                const li = document.createElement('li');
+                li.innerHTML = '<i class="fas fa-exclamation-circle"></i> Includi più proteine magre (pollo, pesce, legumi)';
+                recommendationsList.appendChild(li);
+            }
+            
+            if (averageGI > 50) {
+                const li = document.createElement('li');
+                li.innerHTML = '<i class="fas fa-exclamation-triangle"></i> L\'indice glicemico medio è alto. Preferisci alimenti a IG basso';
+                recommendationsList.appendChild(li);
+            }
+            
+            if (totals.fats > 80) {
+                const li = document.createElement('li');
+                li.innerHTML = '<i class="fas fa-exclamation-circle"></i> Controlla l\'apporto di grassi, preferisci quelli insaturi';
+                recommendationsList.appendChild(li);
+            }
+            
+            // Messaggio positivo se tutto è bilanciato
+            if (recommendationsList.children.length === 0) {
+                const li = document.createElement('li');
+                li.innerHTML = '<i class="fas fa-check-circle"></i> Pasto ben bilanciato! Continua così';
+                recommendationsList.appendChild(li);
+            }
+        }
+
+        // Funzioni di gestione pasti
+        function addFoodToMeal(mealType, foodId, quantity) {
+            const food = foodsDatabase.find(f => f.id == foodId);
+            if (!food) return;
+            
+            currentMeal[mealType].push({
+                foodId: foodId,
+                quantity: quantity
+            });
+            
+            updateAllCalculations();
+            showNotification(`Aggiunto ${food.name} a ${mealType}`, 'success');
+        }
+
+        function removeFoodFromMeal(mealType, index) {
+            const removedItem = currentMeal[mealType].splice(index, 1)[0];
+            const food = foodsDatabase.find(f => f.id == removedItem.foodId);
+            
+            updateAllCalculations();
+            showNotification(`Rimosso ${food.name} da ${mealType}`, 'warning');
+        }
+
+        function saveMeal() {
+            const mealName = document.getElementById('mealName').value.trim();
+            if (!mealName) {
+                showNotification('Inserisci un nome per il pasto', 'error');
+                return;
+            }
+            
+            const allItems = [
+                ...currentMeal.colazione,
+                ...currentMeal.pranzo,
+                ...currentMeal.cena
+            ];
+            
+            if (allItems.length === 0) {
+                showNotification('Aggiungi almeno un alimento al pasto', 'error');
+                return;
+            }
+            
+            const totals = calculateOverallTotals();
+            const averageGI = calculateMealGI(allItems);
+            
+            const meal = {
+                id: Date.now(),
+                name: mealName,
+                description: document.getElementById('mealDescription').value.trim(),
+                timestamp: new Date().toISOString(),
+                items: allItems,
+                totalCalories: totals.calories,
+                totalCarbs: totals.carbs,
+                totalProteins: totals.proteins,
+                totalFats: totals.fats,
+                totalFiber: totals.fiber,
+                averageGI: averageGI
+            };
+            
+            mealHistory.push(meal);
+            localStorage.setItem('mealHistory', JSON.stringify(mealHistory));
+            
+            updateHistoryList();
+            closeSaveMealModal();
+            showNotification('Pasto salvato con successo!', 'success');
+        }
+
+        function loadMeal(meal) {
+            // Reset pasto corrente
+            currentMeal = {
+                colazione: [...meal.items],
+                pranzo: [],
+                cena: []
+            };
+            
+            updateAllCalculations();
+            showNotification(`Pasto "${meal.name}" caricato`, 'success');
+        }
+
+        function resetMeal() {
+            if (confirm('Sei sicuro di voler resettare il pasto corrente?')) {
+                currentMeal = {
+                    colazione: [],
+                    pranzo: [],
+                    cena: []
+                };
+                updateAllCalculations();
+                showNotification('Pasto resettato', 'warning');
+            }
+        }
+
+        // Funzioni UI
+        function showSaveMealModal() {
+            document.getElementById('saveMealModal').style.display = 'flex';
+            document.getElementById('mealName').value = '';
+            document.getElementById('mealDescription').value = '';
+        }
+
+        function closeSaveMealModal() {
+            document.getElementById('saveMealModal').style.display = 'none';
+        }
+
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Ricerca alimenti
+            document.getElementById('searchBtn').addEventListener('click', filterFoods);
+            document.getElementById('searchInput').addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') filterFoods();
+            });
+            
+            // Filtri categoria
+            document.getElementById('categoryFilter').addEventListener('change', filterFoods);
+            
+            // Aggiunta alimenti ai pasti
+            document.getElementById('addColazioneBtn').addEventListener('click', () => {
+                const foodId = document.getElementById('colazioneFoodSelect').value;
+                const quantity = parseInt(document.getElementById('colazioneQuantity').value) || 100;
+                if (foodId) addFoodToMeal('colazione', foodId, quantity);
+            });
+            
+            document.getElementById('addPranzoBtn').addEventListener('click', () => {
+                const foodId = document.getElementById('pranzoFoodSelect').value;
+                const quantity = parseInt(document.getElementById('pranzoQuantity').value) || 100;
+                if (foodId) addFoodToMeal('pranzo', foodId, quantity);
+            });
+            
+            document.getElementById('addCenaBtn').addEventListener('click', () => {
+                const foodId = document.getElementById('cenaFoodSelect').value;
+                const quantity = parseInt(document.getElementById('cenaQuantity').value) || 100;
+                if (foodId) addFoodToMeal('cena', foodId, quantity);
+            });
+            
+            // Salvataggio pasto
+            document.getElementById('saveMealBtn').addEventListener('click', showSaveMealModal);
+            document.getElementById('confirmSaveBtn').addEventListener('click', saveMeal);
+            
+            // Reset pasto
+            document.getElementById('resetMealBtn').addEventListener('click', resetMeal);
+            
+            // Chiusura modali
+            document.querySelectorAll('.modal-close').forEach(button => {
+                button.addEventListener('click', closeSaveMealModal);
+            });
+            
+            // Chiusura modali cliccando fuori
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    closeSaveMealModal();
+                }
+            });
+        }
+
+        function filterFoods() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            
+            let filteredFoods = foodsDatabase;
+            
+            if (searchTerm) {
+                filteredFoods = filteredFoods.filter(food => 
+                    food.name.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            if (category) {
+                filteredFoods = filteredFoods.filter(food => 
+                    food.category === category
+                );
+            }
+            
+            renderFoodGrid(filteredFoods);
+        }
+
+        // Inizializzazione
+        setupEventListeners();
+    </script>
+</body>
+</html>
